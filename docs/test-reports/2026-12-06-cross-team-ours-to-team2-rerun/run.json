@@ -1,0 +1,822 @@
+{
+  "session_id": "0d321b19-69af-4a27-a577-a89f03f9c7dc",
+  "target_url": "https://cra-phase3-api-456725640364.us-central1.run.app",
+  "results": [
+    {
+      "test_id": "setup.reset",
+      "outcome": "pass",
+      "message": "POST /test/reset clears the system. Expected 204; received 204.",
+      "ac": "setup",
+      "required": true
+    },
+    {
+      "test_id": "setup.clock",
+      "outcome": "pass",
+      "message": "PUT /test/clock sets the clock. Expected 200; received 200.",
+      "ac": "setup",
+      "required": true
+    },
+    {
+      "test_id": "ac01.past",
+      "outcome": "pass",
+      "message": "Register 'past' release \u2192 201, unsupported. Expected 201, support_status=unsupported; received 201, support_status=unsupported.",
+      "ac": "AC-01",
+      "required": true
+    },
+    {
+      "test_id": "ac01.past.read",
+      "outcome": "pass",
+      "message": "GET 'past' release \u2192 unsupported. Expected 200, support_status=unsupported; received 200, support_status=unsupported.",
+      "ac": "AC-01",
+      "required": true
+    },
+    {
+      "test_id": "ac01.boundary",
+      "outcome": "pass",
+      "message": "Register 'boundary' release \u2192 201, supported. Expected 201, support_status=supported; received 201, support_status=supported.",
+      "ac": "AC-01",
+      "required": true
+    },
+    {
+      "test_id": "ac01.boundary.read",
+      "outcome": "pass",
+      "message": "GET 'boundary' release \u2192 supported. Expected 200, support_status=supported; received 200, support_status=supported.",
+      "ac": "AC-01",
+      "required": true
+    },
+    {
+      "test_id": "ac01.future",
+      "outcome": "pass",
+      "message": "Register 'future' release \u2192 201, supported. Expected 201, support_status=supported; received 201, support_status=supported.",
+      "ac": "AC-01",
+      "required": true
+    },
+    {
+      "test_id": "ac01.future.read",
+      "outcome": "pass",
+      "message": "GET 'future' release \u2192 supported. Expected 200, support_status=supported; received 200, support_status=supported.",
+      "ac": "AC-01",
+      "required": true
+    },
+    {
+      "test_id": "ac01.missing_support_end_date",
+      "outcome": "pass",
+      "message": "Register 'missing_support_end_date' release \u2192 rejected. Expected 400 with error.code and a non-empty error.message; received 400, message: 'body.support_end_date: Field required'.",
+      "ac": "AC-01",
+      "required": true
+    },
+    {
+      "test_id": "ac01.missing_support_end_date.nothing_saved",
+      "outcome": "pass",
+      "message": "Rejected release was not saved (same product/version registers \u2192 201). Expected 201; received 201.",
+      "ac": "AC-01",
+      "required": true
+    },
+    {
+      "test_id": "ac01.rollover",
+      "outcome": "pass",
+      "message": "One second after the end date the boundary release is unsupported. Expected 200, support_status=unsupported; received 200, support_status=unsupported.",
+      "ac": "AC-01",
+      "required": true
+    },
+    {
+      "test_id": "contract.duplicate",
+      "outcome": "pass",
+      "message": "Duplicate product+version \u2192 409. Expected 409 with error.code and a non-empty error.message; received 409, message: 'Release already exists'.",
+      "ac": "contract",
+      "required": true
+    },
+    {
+      "test_id": "contract.unknown_release",
+      "outcome": "pass",
+      "message": "GET unknown release \u2192 404. Expected 404 with error.code and a non-empty error.message; received 404, message: 'Release not found'.",
+      "ac": "contract",
+      "required": true
+    },
+    {
+      "test_id": "ac02.register.with_sbom",
+      "outcome": "pass",
+      "message": "Register 'with_sbom'. Expected 201; received 201.",
+      "ac": "AC-02",
+      "required": true
+    },
+    {
+      "test_id": "ac02.register.without_sbom",
+      "outcome": "pass",
+      "message": "Register 'without_sbom'. Expected 201; received 201.",
+      "ac": "AC-02",
+      "required": true
+    },
+    {
+      "test_id": "ac02.upload",
+      "outcome": "pass",
+      "message": "Upload the shared 25-component SBOM \u2192 200, component_count=25. Expected 200, release_id=rel-98b406b6, component_count=25; received 200, release_id=rel-98b406b6, component_count=25.",
+      "ac": "AC-02",
+      "required": true
+    },
+    {
+      "test_id": "ac02.components",
+      "outcome": "pass",
+      "message": "First release returns all 25 components with matching names and versions. Expected 200 and the 25 fixture name/version pairs; received 200, 25 components, 0 missing, 0 unexpected.",
+      "ac": "AC-02",
+      "required": true
+    },
+    {
+      "test_id": "ac02.second_release_empty",
+      "outcome": "pass",
+      "message": "Second release returns zero components. Expected 200, components=[]; received 200, components=[].",
+      "ac": "AC-02",
+      "required": true
+    },
+    {
+      "test_id": "contract.unknown_release_components",
+      "outcome": "pass",
+      "message": "Components of unknown release \u2192 404. Expected 404 with error.code and a non-empty error.message; received 404, message: 'Release not found'.",
+      "ac": "contract",
+      "required": true
+    },
+    {
+      "test_id": "ac03.register",
+      "outcome": "pass",
+      "message": "Register a release for AC-03. Expected 201; received 201.",
+      "ac": "AC-03",
+      "required": true
+    },
+    {
+      "test_id": "ac03.malformed",
+      "outcome": "pass",
+      "message": "Malformed JSON \u2192 400 with reason. Expected 400 with error.code and a non-empty error.message; received 400, message: 'Malformed JSON payload'.",
+      "ac": "AC-03",
+      "required": true
+    },
+    {
+      "test_id": "ac03.missing_field",
+      "outcome": "pass",
+      "message": "JSON missing required CycloneDX field (bomFormat) \u2192 400 with reason. Expected 400 with error.code and a non-empty error.message; received 400, message: \"$: 'bomFormat' is a required property\".",
+      "ac": "AC-03",
+      "required": true
+    },
+    {
+      "test_id": "ac03.plaintext",
+      "outcome": "pass",
+      "message": "Plaintext \u2192 400 with reason. Expected 400 with error.code and a non-empty error.message; received 400, message: 'Malformed JSON payload'.",
+      "ac": "AC-03",
+      "required": true
+    },
+    {
+      "test_id": "ac03.unregistered",
+      "outcome": "pass",
+      "message": "Valid SBOM for unregistered release \u2192 404. Expected 404 with error.code and a non-empty error.message; received 404, message: 'Release not found'.",
+      "ac": "AC-03",
+      "required": true
+    },
+    {
+      "test_id": "ac03.nothing_stored",
+      "outcome": "pass",
+      "message": "Zero components stored after the four rejected inputs. Expected 200, components=[]; received 200, components=[].",
+      "ac": "AC-03",
+      "required": true
+    },
+    {
+      "test_id": "contract.invalid_keeps_existing",
+      "outcome": "pass",
+      "message": "Invalid upload does not change a release's stored components. Expected 25 components unchanged; received 25 components, unchanged.",
+      "ac": "contract",
+      "required": true
+    },
+    {
+      "test_id": "contract.replace",
+      "outcome": "pass",
+      "message": "A second valid SBOM replaces the release's components. Expected 200, then components=['only-one']; received 200, then components=['only-one'].",
+      "ac": "contract",
+      "required": true
+    },
+    {
+      "test_id": "info.missing_user_id",
+      "outcome": "pass",
+      "message": "Missing X-User-Id \u2192 400. Expected 400 with error.code and a non-empty error.message; received 400, message: 'header.X-User-Id: Field required'. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "provisional",
+      "required": false
+    },
+    {
+      "test_id": "info.spec_1_3",
+      "outcome": "pass",
+      "message": "specVersion 1.3 rejected (pod proposal: accept 1.4\u20131.6). Expected 400 with error.code and a non-empty error.message; received 400, message: \"Unsupported CycloneDX specVersion '1.3'; supported versions: 1.4, 1.5, 1.6\". Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "provisional",
+      "required": false
+    },
+    {
+      "test_id": "info.component_without_version",
+      "outcome": "pass",
+      "message": "Component without version rejected. Expected 400 with error.code and a non-empty error.message; received 400, message: 'components[0].version is required and must be a string'. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "provisional",
+      "required": false
+    },
+    {
+      "test_id": "ac06.mandatory",
+      "outcome": "pass",
+      "message": "Mandatory incident stored with user, classification, UTC awareness (\u00b12 s), rationale. Expected 201, created_by=releasegate-tester, classification=mandatory, awareness_at\u22482026-11-01T10:00:00Z, rationale unchanged; received 201, {\"created_by\": \"releasegate-tester\", \"classification\": \"mandatory\", \"awareness_at\": \"2026-11-01T10:00:00Z\", \"rationale\": \"Exploited in the wild.\\n  Vendor advisory confirms\u2026",
+      "ac": "AC-06",
+      "required": true
+    },
+    {
+      "test_id": "ac06.read",
+      "outcome": "pass",
+      "message": "GET the incident returns the same stored fields. Expected 200 with the same created_by, classification, awareness_at, rationale; received 200.",
+      "ac": "AC-06",
+      "required": true
+    },
+    {
+      "test_id": "ac06.voluntary",
+      "outcome": "pass",
+      "message": "Voluntary incident stored with its classification. Expected 201, classification=voluntary; received 201, classification=voluntary.",
+      "ac": "AC-06",
+      "required": true
+    },
+    {
+      "test_id": "info.voluntary_not_applicable",
+      "outcome": "pass",
+      "message": "Voluntary incident: every deadline not_applicable (decision Q2). Expected not_applicable; received {'early_warning': 'not_applicable', 'final_report': 'not_applicable'}. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "provisional",
+      "required": false
+    },
+    {
+      "test_id": "ac06.missing_rationale",
+      "outcome": "pass",
+      "message": "Missing rationale \u2192 400. Expected 400 with error.code and a non-empty error.message; received 400, message: 'body.rationale: Field required'.",
+      "ac": "AC-06",
+      "required": true
+    },
+    {
+      "test_id": "ac06.bad_classification",
+      "outcome": "pass",
+      "message": "Invalid classification \u2192 400. Expected 400 with error.code and a non-empty error.message; received 400, message: \"body.classification: Input should be 'mandatory' or 'voluntary'\".",
+      "ac": "AC-06",
+      "required": true
+    },
+    {
+      "test_id": "info.rejected_not_stored",
+      "outcome": "pass",
+      "message": "Rejected incidents stored nothing (audit log unchanged). Expected 11 audit events; received 11 audit events. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "provisional",
+      "required": false
+    },
+    {
+      "test_id": "ac07.initial",
+      "outcome": "pass",
+      "message": "Mandatory incident: early warning at +24 h, notification at +72 h, both pending. Expected early_warning 2026-11-02T10:00:00Z pending, vulnerability_notification 2026-11-04T10:00:00Z pending; received 201, {\"early_warning\": {\"deadline_at\": \"2026-11-02T10:00:00Z\", \"submitted_at\": null, \"status\": \"pending\"}, \"vulnerability_notification\": {\"deadline_at\": \"2026-11-04T10:00:00Z\", \"submitted_at\": null, \u2026",
+      "ac": "AC-07",
+      "required": true
+    },
+    {
+      "test_id": "ac07.final_before_fix",
+      "outcome": "pass",
+      "message": "Final report has no deadline before fix_available_at. Expected final_report.deadline_at = null; received None.",
+      "ac": "AC-07",
+      "required": true
+    },
+    {
+      "test_id": "ac07.early_warning_met",
+      "outcome": "pass",
+      "message": "Early warning recorded exactly at +24 h \u2192 met. Expected 201, early_warning.status=met; received 201, met.",
+      "ac": "AC-07",
+      "required": true
+    },
+    {
+      "test_id": "info.pending_at_deadline",
+      "outcome": "pass",
+      "message": "Notification still pending exactly at +72 h (decision Q2). Expected pending; received pending. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "provisional",
+      "required": false
+    },
+    {
+      "test_id": "ac07.notification_overdue",
+      "outcome": "pass",
+      "message": "No notification at 72 h + 1 s \u2192 overdue. Expected 200, vulnerability_notification.status=overdue; received 200, overdue.",
+      "ac": "AC-07",
+      "required": true
+    },
+    {
+      "test_id": "ac07.final_deadline",
+      "outcome": "pass",
+      "message": "fix_available_at sets the final report deadline to +14 days. Expected 200, final_report.deadline_at=2026-11-19T10:00:00Z; received 200, 2026-11-19 10:00:00+00:00.",
+      "ac": "AC-07",
+      "required": true
+    },
+    {
+      "test_id": "ac07.final_met",
+      "outcome": "pass",
+      "message": "Final report 13 days after the fix \u2192 met. Expected 201, final_report.status=met; received 201, met.",
+      "ac": "AC-07",
+      "required": true
+    },
+    {
+      "test_id": "info.duplicate_submission",
+      "outcome": "pass",
+      "message": "Second early warning \u2192 409 (decision Q2, contract addition). Expected 409; received 409. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "provisional",
+      "required": false
+    },
+    {
+      "test_id": "info.late_submission_overdue",
+      "outcome": "pass",
+      "message": "Late notification stays overdue with submitted_at set (decision Q2). Expected 201, overdue, submitted_at set; received 201, {'deadline_at': '2026-11-04T10:00:00Z', 'submitted_at': '2026-11-04T11:00:00Z', 'status': 'overdue'}. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "provisional",
+      "required": false
+    },
+    {
+      "test_id": "ac04.seed",
+      "outcome": "pass",
+      "message": "CVE dataset seeded: releases, SBOMs, vulnerability records. Expected every release 201, every SBOM 200, PUT /test/vulnerability-source 200; received ok.",
+      "ac": "AC-04",
+      "required": true
+    },
+    {
+      "test_id": "ac04.CVE-2023-25577",
+      "outcome": "pass",
+      "message": "CVE-2023-25577: affected releases grouped by support status within 10 s. Expected 200 in \u2264 10 s; supported: gw-1.1.0 ['pkg:pypi/werkzeug@2.2.2']; unsupported: gw-1.0.0 ['pkg:pypi/werkzeug@2.2.2']; received 200 in 0.10 s; supported: gw-1.1.0 ['pkg:pypi/werkzeug@2.2.2']; unsupported: gw-1.0.0 ['pkg:pypi/werkzeug@2.2.2'].",
+      "ac": "AC-04",
+      "required": true
+    },
+    {
+      "test_id": "ac04.CVE-2023-32681",
+      "outcome": "pass",
+      "message": "CVE-2023-32681: affected releases grouped by support status within 10 s. Expected 200 in \u2264 10 s; supported: gw-1.1.0 ['pkg:pypi/requests@2.28.2']; unsupported: gw-1.0.0 ['pkg:pypi/requests@2.28.2']; received 200 in 0.10 s; supported: gw-1.1.0 ['pkg:pypi/requests@2.28.2']; unsupported: gw-1.0.0 ['pkg:pypi/requests@2.28.2'].",
+      "ac": "AC-04",
+      "required": true
+    },
+    {
+      "test_id": "ac04.CVE-2023-30861",
+      "outcome": "pass",
+      "message": "CVE-2023-30861: affected releases grouped by support status within 10 s. Expected 200 in \u2264 10 s; supported: gw-1.1.0 ['pkg:pypi/flask@2.2.2']; unsupported: gw-1.0.0 ['pkg:pypi/flask@2.2.2']; received 200 in 0.09 s; supported: gw-1.1.0 ['pkg:pypi/flask@2.2.2']; unsupported: gw-1.0.0 ['pkg:pypi/flask@2.2.2'].",
+      "ac": "AC-04",
+      "required": true
+    },
+    {
+      "test_id": "ac04.CVE-2023-23931",
+      "outcome": "pass",
+      "message": "CVE-2023-23931: affected releases grouped by support status within 10 s. Expected 200 in \u2264 10 s; supported: gw-1.1.0 ['pkg:pypi/cryptography@39.0.0'], gw-1.2.0 ['pkg:pypi/cryptography@39.0.0'], gw-2.0.0 ['pkg:pypi/cryptography@39.0.0']; unsupported: gw-1.0.0 ['pkg:pypi/cryptography@39.0.0']; received 200 in 0.09 s; supported: gw-1.1.0 ['pkg:pypi/cryptography@39.0.0'], gw-1.2.0 ['pkg:pypi/cryptogr\u2026",
+      "ac": "AC-04",
+      "required": true
+    },
+    {
+      "test_id": "ac04.CVE-2023-37920",
+      "outcome": "pass",
+      "message": "CVE-2023-37920: affected releases grouped by support status within 10 s. Expected 200 in \u2264 10 s; supported: gw-1.1.0 ['pkg:pypi/certifi@2022.12.7'], gw-1.2.0 ['pkg:pypi/certifi@2022.12.7'], gw-2.0.0 ['pkg:pypi/certifi@2022.12.7']; unsupported: gw-1.0.0 ['pkg:pypi/certifi@2022.12.7']; received 200 in 0.09 s; supported: gw-1.1.0 ['pkg:pypi/certifi@2022.12.7'], gw-1.2.0 ['pkg:pypi/certifi@2022.12.7'\u2026",
+      "ac": "AC-04",
+      "required": true
+    },
+    {
+      "test_id": "ac05.no_match",
+      "outcome": "pass",
+      "message": "CVE-2019-11324 (known, nothing affected) \u2192 200 with empty arrays. Expected 200 in \u2264 10 s; supported: ; unsupported: ; received 200 in 0.09 s; supported: ; unsupported: .",
+      "ac": "AC-05",
+      "required": true
+    },
+    {
+      "test_id": "ac05.unknown",
+      "outcome": "pass",
+      "message": "Unknown CVE \u2192 404 CVE_UNKNOWN within 15 s. Expected 404 CVE_UNKNOWN in \u2264 15 s; received 404 CVE_UNKNOWN in 0.08 s.",
+      "ac": "AC-05",
+      "required": true
+    },
+    {
+      "test_id": "info.malformed_cve",
+      "outcome": "pass",
+      "message": "Malformed CVE ID \u2192 400 (decision Q4, contract addition). Expected 400; received 400. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "provisional",
+      "required": false
+    },
+    {
+      "test_id": "ac05.unreachable",
+      "outcome": "pass",
+      "message": "Source unreachable \u2192 503 VULNERABILITY_SOURCE_UNREACHABLE within 15 s. Expected 503 VULNERABILITY_SOURCE_UNREACHABLE in \u2264 15 s; received 503 VULNERABILITY_SOURCE_UNREACHABLE in 0.07 s.",
+      "ac": "AC-05",
+      "required": true
+    },
+    {
+      "test_id": "ac09.reset",
+      "outcome": "pass",
+      "message": "POST /test/reset before AC-09. Expected 204; received 204.",
+      "ac": "AC-09",
+      "required": true
+    },
+    {
+      "test_id": "ac09.steps",
+      "outcome": "pass",
+      "message": "Register, upload SBOM, open incident, record early warning. Expected 201, 200, 201, 201; received 201, 200, 201, 201.",
+      "ac": "AC-09",
+      "required": true
+    },
+    {
+      "test_id": "ac09.rejected_adds_nothing",
+      "outcome": "pass",
+      "message": "A rejected request (incident without rationale) adds no audit event. Expected 400 and 3 events; received 400 and 3 events.",
+      "ac": "AC-09",
+      "required": true
+    },
+    {
+      "test_id": "ac09.four_events",
+      "outcome": "pass",
+      "message": "The audit log has exactly four events. Expected 200, 4 events; received 200, 4 events.",
+      "ac": "AC-09",
+      "required": true
+    },
+    {
+      "test_id": "ac09.order",
+      "outcome": "pass",
+      "message": "Events are in step order with each step's user and entity. Expected users ['tester-ac09-1', 'tester-ac09-2', 'tester-ac09-3', 'tester-ac09-4'], entities ['rel-39f820a8', 'rel-39f820a8', 'inc-c0db3e295ba947ab855b9c8e0462f2f9', 'inc-c0db3e295ba947ab855b9c8e0462f2f9']; received users ['tester-ac09-1', 'tester-ac09-2', 'tester-ac09-3', 'tester-ac09-4'], entities ['rel-39f820a8', 'rel-39f820a8', 'inc-\u2026",
+      "ac": "AC-09",
+      "required": true
+    },
+    {
+      "test_id": "ac09.timestamps",
+      "outcome": "pass",
+      "message": "Each event's timestamp is the clock at its step (\u00b12 s). Expected ['2026-11-20T09:01:00Z', '2026-11-20T09:02:00Z', '2026-11-20T09:03:00Z', '2026-11-20T09:04:00Z']; received ['2026-11-20T09:01:00Z', '2026-11-20T09:02:00Z', '2026-11-20T09:03:00Z', '2026-11-20T09:04:00Z'].",
+      "ac": "AC-09",
+      "required": true
+    },
+    {
+      "test_id": "ac09.actions",
+      "outcome": "pass",
+      "message": "Action names follow the proposed vocabulary (P5-Q7). Expected ['RELEASE_REGISTERED', 'SBOM_STORED', 'INCIDENT_CREATED', 'SUBMISSION_RECORDED']; received ['RELEASE_REGISTERED', 'SBOM_STORED', 'INCIDENT_CREATED', 'SUBMISSION_RECORDED']. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-09",
+      "required": false
+    },
+    {
+      "test_id": "ac09.entity_types",
+      "outcome": "pass",
+      "message": "entity_type is release or incident (P5-Q7). Expected ['release', 'release', 'incident', 'incident']; received ['release', 'release', 'incident', 'incident']. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-09",
+      "required": false
+    },
+    {
+      "test_id": "ac09.immutable",
+      "outcome": "pass",
+      "message": "PATCH and DELETE on every event \u2192 405, and the log is unchanged. Expected 8 \u00d7 405, log unchanged; received [405, 405, 405, 405, 405, 405, 405, 405], log unchanged.",
+      "ac": "AC-09",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.create",
+      "outcome": "pass",
+      "message": "Create the complete incident. Expected 201 with an incident_id; received 201, incident_id='inc-2682cfeb5d1b4c36a3d5e66441a5c253'.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.fix",
+      "outcome": "pass",
+      "message": "Record the complete incident's fix. Expected 200; received 200.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.put.early_warning",
+      "outcome": "pass",
+      "message": "PUT early_warning report data (complete). Expected 200; received 200.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.put.vulnerability_notification",
+      "outcome": "pass",
+      "message": "PUT vulnerability_notification report data (complete). Expected 200; received 200.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.put_body",
+      "outcome": "pass",
+      "message": "PUT report data returns the stage's GeneratedReport (P5-Q3, proposed). Expected 200 with a GeneratedReport body; received 200, keys ['data', 'generated_at', 'incident_id', 'missing_fields', 'stage']. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "ac08.complete.put.final_report",
+      "outcome": "pass",
+      "message": "PUT final_report report data (complete). Expected 200; received 200.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.create",
+      "outcome": "pass",
+      "message": "Create the incomplete incident. Expected 201 with an incident_id; received 201, incident_id='inc-96e673d624824fb4a1d4cb8b41de71ac'.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.fix",
+      "outcome": "pass",
+      "message": "Record the incomplete incident's fix. Expected 200; received 200.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.put.early_warning",
+      "outcome": "pass",
+      "message": "PUT early_warning report data (incomplete). Expected 200; received 200.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.put.vulnerability_notification",
+      "outcome": "pass",
+      "message": "PUT vulnerability_notification report data (incomplete). Expected 200; received 200.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.put_body",
+      "outcome": "pass",
+      "message": "PUT report data returns the stage's GeneratedReport (P5-Q3, proposed). Expected 200 with a GeneratedReport body; received 200, keys ['data', 'generated_at', 'incident_id', 'missing_fields', 'stage']. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "ac08.incomplete.put.final_report",
+      "outcome": "pass",
+      "message": "PUT final_report report data (incomplete). Expected 200; received 200.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.early_warning.shape",
+      "outcome": "pass",
+      "message": "GET early_warning report (complete) is a GeneratedReport with generated_at = clock. Expected 200, GeneratedReport for early_warning, generated_at=2026-11-20T12:00:00Z; received 200, ok.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.early_warning.data",
+      "outcome": "pass",
+      "message": "early_warning data (complete) is exactly what was PUT. Expected {\"member_states\": [\"DE\", \"FR\", \"NL\"]}; received {\"member_states\": [\"DE\", \"FR\", \"NL\"]}.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.early_warning.missing",
+      "outcome": "pass",
+      "message": "early_warning missing_fields (complete) are exactly none. Expected [] (as a set); received [].",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.vulnerability_notification.shape",
+      "outcome": "pass",
+      "message": "GET vulnerability_notification report (complete) is a GeneratedReport with generated_at = clock. Expected 200, GeneratedReport for vulnerability_notification, generated_at=2026-11-20T12:00:00Z; received 200, ok.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.vulnerability_notification.data",
+      "outcome": "pass",
+      "message": "vulnerability_notification data (complete) is exactly what was PUT. Expected {\"product_information\": \"ExampleGateway 1.1.0, a Python web service that bundles werkzeug 2.2.2.\", \"exploit_nature\": \"Remote, unauthenticated requests with crafted multipart form data.\", \"vulnerabilit; received {\"sensitivity\": \"Share with national CSIRTs only.\", \"exploit_nature\": \"Remote, unauthenticated requests with cr\u2026",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.vulnerability_notification.missing",
+      "outcome": "pass",
+      "message": "vulnerability_notification missing_fields (complete) are exactly none. Expected [] (as a set); received [].",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.final_report.shape",
+      "outcome": "pass",
+      "message": "GET final_report report (complete) is a GeneratedReport with generated_at = clock. Expected 200, GeneratedReport for final_report, generated_at=2026-11-20T12:00:00Z; received 200, ok.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.final_report.data",
+      "outcome": "pass",
+      "message": "final_report data (complete) is exactly what was PUT. Expected {\"vulnerability_description\": \"werkzeug 2.2.2 multipart parsing lets one request consume a worker's CPU and memory.\", \"severity\": \"High\", \"impact\": \"Denial of service for the affected gateway instance; received {\"impact\": \"Denial of service for the affected gateway instance.\", \"severity\": \"High\", \"vulnerability_description\": \"werkzeug\u2026",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.complete.final_report.missing",
+      "outcome": "pass",
+      "message": "final_report missing_fields (complete) are exactly none. Expected [] (as a set); received [].",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.early_warning.shape",
+      "outcome": "pass",
+      "message": "GET early_warning report (incomplete) is a GeneratedReport with generated_at = clock. Expected 200, GeneratedReport for early_warning, generated_at=2026-11-20T12:00:00Z; received 200, ok.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.early_warning.data",
+      "outcome": "pass",
+      "message": "early_warning data (incomplete) is exactly what was PUT. Expected {\"member_states\": [\"IE\"]}; received {\"member_states\": [\"IE\"]}.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.early_warning.missing",
+      "outcome": "pass",
+      "message": "early_warning missing_fields (incomplete) are exactly none. Expected [] (as a set); received [].",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.vulnerability_notification.shape",
+      "outcome": "pass",
+      "message": "GET vulnerability_notification report (incomplete) is a GeneratedReport with generated_at = clock. Expected 200, GeneratedReport for vulnerability_notification, generated_at=2026-11-20T12:00:00Z; received 200, ok.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.vulnerability_notification.data",
+      "outcome": "pass",
+      "message": "vulnerability_notification data (incomplete) is exactly what was PUT. Expected {\"product_information\": \"ExampleGateway 1.1.0, a Python web service that bundles requests 2.28.2.\", \"vulnerability_nature\": \"Proxy credentials forwarded to the destination server on redirect.\", \"corre; received {\"sensitivity\": \"May be shared with all CSIRTs.\", \"product_information\": \"ExampleGateway 1.1.0, a Python web \u2026",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.vulnerability_notification.missing",
+      "outcome": "pass",
+      "message": "vulnerability_notification missing_fields (incomplete) are exactly ['exploit_nature', 'user_mitigations']. Expected ['exploit_nature', 'user_mitigations'] (as a set); received ['exploit_nature', 'user_mitigations'].",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.final_report.shape",
+      "outcome": "pass",
+      "message": "GET final_report report (incomplete) is a GeneratedReport with generated_at = clock. Expected 200, GeneratedReport for final_report, generated_at=2026-11-20T12:00:00Z; received 200, ok.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.final_report.data",
+      "outcome": "pass",
+      "message": "final_report data (incomplete) is exactly what was PUT. Expected {\"vulnerability_description\": \"requests 2.28.2 can leak the Proxy-Authorization header to a redirect target.\", \"severity\": \"Medium\", \"impact\": \"Exposure of proxy credentials to third-party servers.\", ; received {\"impact\": \"Exposure of proxy credentials to third-party servers.\", \"severity\": \"Medium\", \"vulnerability_description\": \"req\u2026",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.incomplete.final_report.missing",
+      "outcome": "pass",
+      "message": "final_report missing_fields (incomplete) are exactly none. Expected [] (as a set); received [].",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.unknown_incident.put",
+      "outcome": "pass",
+      "message": "PUT report for an unknown incident \u2192 404. Expected 404 with error.code and a non-empty error.message; received 404, message: 'Incident not found'.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.unknown_incident.get",
+      "outcome": "pass",
+      "message": "GET report for an unknown incident \u2192 404. Expected 404 with error.code and a non-empty error.message; received 404, message: 'Incident not found'.",
+      "ac": "AC-08",
+      "required": true
+    },
+    {
+      "test_id": "ac08.nothing_stored.early_warning",
+      "outcome": "pass",
+      "message": "Nothing stored: early_warning has data {} and every required field missing (P5-Q1). Expected 200, data={}, missing_fields=['member_states']; received 200, {\"incident_id\": \"inc-5cda76c44a334087afcd8e4ee0d30c4a\", \"stage\": \"early_warning\", \"generated_at\": \"2026-11-20T12:00:00Z\", \"data\": {}, \"missing_fields\": [\"member. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "ac08.nothing_stored.vulnerability_notification",
+      "outcome": "pass",
+      "message": "Nothing stored: vulnerability_notification has data {} and every required field missing (P5-Q1). Expected 200, data={}, missing_fields=['product_information', 'exploit_nature', 'vulnerability_nature', 'corrective_measures_taken', 'user_mitigations']; received 200, {\"incident_id\": \"inc-5cda76c44a334087afcd8e4ee0d30c4a\", \"stage\": \"vulnerability_notification\", \"generated_at\": \"2026-11-20T12:00:00Z\",\u2026",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "ac08.nothing_stored.final_report",
+      "outcome": "pass",
+      "message": "Nothing stored: final_report has data {} and every required field missing (P5-Q1). Expected 200, data={}, missing_fields=['vulnerability_description', 'severity', 'impact', 'corrective_measure_details']; received 200, {\"incident_id\": \"inc-5cda76c44a334087afcd8e4ee0d30c4a\", \"stage\": \"final_report\", \"generated_at\": \"2026-11-20T12:00:00Z\", \"data\": {}, \"missing_fields\": [\"vulnera. Informational: rest\u2026",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "ac08.read_only",
+      "outcome": "pass",
+      "message": "Generating reports writes no audit event (P5-Q6). Expected 15 events; received 15 events. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "ac08.blank_string_is_missing",
+      "outcome": "pass",
+      "message": "A whitespace-only required field is listed as missing (P5-Q2). Expected ['user_mitigations']; received 200, ['user_mitigations']. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "ac08.empty_member_states_is_missing",
+      "outcome": "pass",
+      "message": "An empty member_states array is listed as missing (P5-Q2). Expected ['member_states']; received 200, ['member_states']. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "ac08.field_from_another_stage",
+      "outcome": "pass",
+      "message": "A field from another stage \u2192 400 INVALID_REQUEST, stored data unchanged (P5-Q4). Expected 400 INVALID_REQUEST; data still {member_states: [DE]}; received 400, data={'member_states': ['DE']}. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "ac08.invalid_stage.put",
+      "outcome": "pass",
+      "message": "PUT an invalid stage \u2192 400 (P5-Q5). Expected 400 with error.code and a non-empty error.message; received 400, message: 'stage must be one of: early_warning, vulnerability_notification, final_report'. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "ac08.invalid_stage.get",
+      "outcome": "pass",
+      "message": "GET an invalid stage \u2192 400 (P5-Q5). Expected 400 with error.code and a non-empty error.message; received 400, message: 'stage must be one of: early_warning, vulnerability_notification, final_report'. Informational: rests on a pod proposal that isn't agreed yet.",
+      "ac": "AC-08",
+      "required": false
+    },
+    {
+      "test_id": "contract.audit_list",
+      "outcome": "pass",
+      "message": "GET /audit-logs returns the recorded events. Expected 200, non-empty events array; received 200, 18 events.",
+      "ac": "contract",
+      "required": true
+    },
+    {
+      "test_id": "contract.audit_patch",
+      "outcome": "pass",
+      "message": "PATCH audit entry \u2192 405. Expected 405; received 405.",
+      "ac": "contract",
+      "required": true
+    },
+    {
+      "test_id": "contract.audit_delete",
+      "outcome": "pass",
+      "message": "DELETE audit entry \u2192 405. Expected 405; received 405.",
+      "ac": "contract",
+      "required": true
+    },
+    {
+      "test_id": "teardown.reset",
+      "outcome": "pass",
+      "message": "Final POST /test/reset. Expected 204; received 204.",
+      "ac": "teardown",
+      "required": true
+    },
+    {
+      "test_id": "teardown.audit_empty",
+      "outcome": "pass",
+      "message": "Audit log is empty after reset. Expected 200, events=[]; received 200, events=[].",
+      "ac": "teardown",
+      "required": true
+    }
+  ],
+  "coverage": {
+    "code": {
+      "covered": 331,
+      "total": 964,
+      "basis": "Executable Python source statements in the six CRA domain files; project HTTP requests since this session's setup, including /api/v1 test controls. Startup, adapter setup/report and health execution excluded.",
+      "provenance": {
+        "session_id": "0d321b19-69af-4a27-a577-a89f03f9c7dc",
+        "instance_id": "e6d1ade770494c2ca37b9b8d7faebad2",
+        "source_sha256": {
+          "cra-service/main.py": "c978b45799da1077079acb0df6d320eb2c01271665544823d6d775e2ba00ed9f",
+          "cra-service/sbom_validation.py": "68d5f9544f4ad2274d7cb9e646c17f7e822d1da0aeb089b26c1d809ad885ac8a",
+          "cra-service/timestamps.py": "e170fe11f320e3990e3d739a7e59824e29549d3d32c7bd47584071876f22608c",
+          "cra-service/phase4.py": "b19a8ba5ff7c8627280d08e74150a44ec94fa719fe864d913ae323e29c4a2721",
+          "cra-service/purl_matching.py": "fd359507bbcf45c4d188edcfa348d94f46f05723548b28bf956caa3d42ceeb07",
+          "cra-service/osv_source.py": "6c6084c56e81635afa032a3391edbab8d8be059995325d425c708cdb64380940",
+          "cra-service/audit.py": "e9f484a98e055830151f2ca139048b4b3ffce48cfe392f7bf4f39aee4495807a",
+          "cra-service/reports.py": "eac4b0a498ecaca677aa791d9dd5460507a536f2835d6a2a21e83ef0302deef6"
+        }
+      }
+    },
+    "component": {
+      "covered": 14,
+      "total": 14,
+      "basis": "Operations of the pod's shared project API (docs/openapi.yaml, test-support endpoints excluded); an operation counts once the suite has called it at least once."
+    },
+    "system": {
+      "covered": 9,
+      "total": 10,
+      "basis": "Acceptance criteria AC-01..AC-10 of the pod's shared specification (Phase 2 report, Section 4.1); a criterion counts once at least one of its checks ran. AC-10 needs a service restart between two sessions, so it is evaluated by the separate two-step tester.ac10 procedure, not in a single run."
+    }
+  },
+  "summary": {
+    "pass": 111,
+    "fail": 0,
+    "error": 0,
+    "skip": 0
+  },
+  "started_at": "2026-12-07T01:32:44Z",
+  "finished_at": "2026-12-07T01:32:57Z"
+}

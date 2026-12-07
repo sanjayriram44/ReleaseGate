@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-07T01:32:44Z",
+  "method": "POST",
+  "url": "http://136.116.160.182:8081/test/setup",
+  "status": 201,
+  "body": {
+    "session_id": "0d321b19-69af-4a27-a577-a89f03f9c7dc"
+  }
+}

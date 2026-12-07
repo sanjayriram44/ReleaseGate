@@ -1,0 +1,47 @@
+{
+  "tester": "http://136.116.160.182:8081",
+  "target_url": "https://cra-phase3-api-456725640364.us-central1.run.app",
+  "steps": [
+    {
+      "step": "1-setup",
+      "status": 201,
+      "at": "2026-12-07T01:32:44Z"
+    },
+    {
+      "step": "2-report-before-run",
+      "status": 409,
+      "at": "2026-12-07T01:32:44Z"
+    },
+    {
+      "step": "3-run",
+      "status": 200,
+      "at": "2026-12-07T01:32:58Z"
+    },
+    {
+      "step": "4-report-1",
+      "status": 200,
+      "at": "2026-12-07T01:32:58Z"
+    },
+    {
+      "step": "5-report-2",
+      "status": 200,
+      "at": "2026-12-07T01:32:58Z"
+    },
+    {
+      "step": "6-report-unknown-session",
+      "status": 404,
+      "at": "2026-12-07T01:32:58Z"
+    }
+  ],
+  "session_id": "0d321b19-69af-4a27-a577-a89f03f9c7dc",
+  "report_1_equals_run": true,
+  "report_2_equals_run": true,
+  "results": 111,
+  "results_missing_test_id_or_outcome": 0,
+  "outcomes": {
+    "pass": 111,
+    "fail": 0,
+    "error": 0,
+    "skip": 0
+  }
+}

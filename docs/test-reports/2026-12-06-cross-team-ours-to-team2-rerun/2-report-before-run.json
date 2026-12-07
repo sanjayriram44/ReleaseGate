@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-07T01:32:44Z",
+  "method": "GET",
+  "url": "http://136.116.160.182:8081/test/report?session_id=0d321b19-69af-4a27-a577-a89f03f9c7dc",
+  "status": 409,
+  "body": {
+    "message": "the suite for session 0d321b19-69af-4a27-a577-a89f03f9c7dc has not ended",
+    "source": "tester"
+  }
+}

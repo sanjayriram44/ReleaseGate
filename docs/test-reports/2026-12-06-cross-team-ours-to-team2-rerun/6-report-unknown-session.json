@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-07T01:32:58Z",
+  "method": "GET",
+  "url": "http://136.116.160.182:8081/test/report?session_id=no-such-session-regrade",
+  "status": 404,
+  "body": {
+    "message": "unknown session no-such-session-regrade",
+    "source": "tester"
+  }
+}
