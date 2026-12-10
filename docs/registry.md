@@ -31,7 +31,7 @@ requires.
 |---|---|---|---|---|
 | System setup | Reset all data and the clock; set `setup.now` if given | 0.08 s in-process; about 0.05 s round trip to the VM | none needed | 30 s |
 | Tester setup | The target's `POST /test/setup`, then one `GET /test` (model coverage only for our own system) | one round trip each | each call times out after 15 s, so about 30 s at worst when the target answers | 60 s |
-| Tester run | 111 planned tests, 142 HTTP calls, then the target's `GET /test/report` | 2.2 s in-process; 7 s for both live runs on our VM together (2026-11-18); 13 s against Team 2's Cloud Run (2026-12-06) | each call times out after 15 s; the suite stops at the first call that gets no answer, and the tests it didn't reach are reported (`error`, then `skip`) | 180 s |
+| Tester run | 114 planned tests, 148 HTTP calls, then the target's `GET /test/report` | 2.2 s in-process; 7 s for both live runs on our VM together (2026-11-18); 13 s against Team 2's Cloud Run (2026-12-06) | each call times out after 15 s; the suite stops at the first call that gets no answer, and the tests it didn't reach are reported (`error`, then `skip`) | 180 s |
 
 The run limit is about 14 times the slowest run so far. A target that averages more than about
 1.2 s per call would exceed it; the setup limit leaves room for a cold start on Cloud Run. Change

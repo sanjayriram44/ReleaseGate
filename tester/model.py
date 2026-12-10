@@ -1,6 +1,6 @@
 """Model coverage (spec v2): our Phase 6 design requirements and the tester checks that evaluate
 them. Reported only when the tester tests our own system. Phase 6 added no requirement to the
-Phase 5 list (docs/design-requirements.md says why), so the 14 are the same.
+Phase 5 list; it widened DR-04 with the media-type rule (docs/design-requirements.md).
 
 docs/design-requirements.md is the human-readable copy of this table, and
 tests/unit/test_model_coverage.py keeps the two in step. A requirement counts as covered once at
@@ -40,9 +40,15 @@ DESIGN_REQUIREMENTS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ),
     (
         "DR-04",
-        "An SBOM upload checks the release first (404), then the JSON and the CycloneDX schema; "
-        "a rejection states its reason and stores nothing.",
-        ("ac03.",),
+        "An SBOM upload checks the release first (404), then the media type (JSON types only; no "
+        "Content-Type is 400), then the JSON and the CycloneDX schema; a rejection states its "
+        "reason and stores nothing.",
+        (
+            "ac03.",
+            "decision.sbom_text_plain",
+            "decision.sbom_no_content_type",
+            "decision.sbom_cyclonedx_json",
+        ),
     ),
     (
         "DR-05",

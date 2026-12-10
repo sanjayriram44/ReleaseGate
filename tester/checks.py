@@ -479,6 +479,55 @@ class Runner:
             self.put_sbom(rid, json.dumps(nover).encode()),
             400,
         )
+        if rid_with_sbom:
+            self.media_types(rid_with_sbom)
+
+    def media_types(self, rid: str) -> None:
+        """The agreed SBOM media types (docs/decisions.md, P5-Q9): application/json and
+        application/vnd.cyclonedx+json (parameters allowed) are accepted; any other type, or no
+        Content-Type, is 400 and changes nothing. rid's components are ['only-one'] here."""
+        before = (_json(self.components(rid)) or {}).get("components")
+        for cid, title, headers in (
+            (
+                "decision.sbom_text_plain",
+                "A valid SBOM sent as text/plain → 400, components unchanged (P5-Q9)",
+                {**USER, "Content-Type": "text/plain"},
+            ),
+            (
+                "decision.sbom_no_content_type",
+                "A valid SBOM with no Content-Type → 400, components unchanged (P5-Q9)",
+                dict(USER),
+            ),
+        ):
+            r = self.put_sbom(rid, self.fx.sbom_bytes, headers=headers)
+            msg = _error_message(r)
+            g = self.components(rid)
+            after = (_json(g) or {}).get("components")
+            self.record(
+                cid,
+                "decision",
+                title,
+                r.status_code == 400 and bool(msg and msg.strip()) and after == before,
+                f"400 with a non-empty error.message; {len(before or [])} components unchanged",
+                f"{r.status_code}, message: {msg!r}; "
+                f"{len(after or [])} components, {'unchanged' if after == before else 'CHANGED'}",
+                r,
+            )
+        small = {
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "version": 1,
+            "components": [{"type": "library", "name": "only-one", "version": "1.0.0"}],
+        }
+        cyclonedx = {**USER, "Content-Type": "application/vnd.cyclonedx+json; charset=utf-8"}
+        r = self.put_sbom(rid, json.dumps(small).encode(), headers=cyclonedx)
+        self.expect_status(
+            "decision.sbom_cyclonedx_json",
+            "decision",
+            "application/vnd.cyclonedx+json; charset=utf-8 is accepted (P5-Q9)",
+            r,
+            200,
+        )
 
     def audit_and_reset(self) -> None:
         g = self.call("GET", "/api/v1/audit-logs")

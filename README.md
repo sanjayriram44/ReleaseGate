@@ -109,7 +109,7 @@ ready, 500 aborted or failed.
 
 The suite report has `session_id`, `target_url`, one `results` entry per planned test (`test_id`,
 `outcome` pass/fail/error/skip, `message`, plus `source` for errors), and `coverage` entries of
-`{covered, total, basis}`. All 111 planned tests (`tester/plan.py`) appear exactly once. If the
+`{covered, total, basis}`. All 114 planned tests (`tester/plan.py`) appear exactly once. If the
 target stops answering mid-run, the test it prevented is an `error` (source `communication`) and
 the rest are `skip`, in a normal 200 report. If the tester itself aborts (500), `GET /test/report`
 keeps what was recorded the same way, with source `tester`. Coverage entries:

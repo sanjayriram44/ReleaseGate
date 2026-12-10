@@ -4,12 +4,12 @@
 by Claude from the Phase 5 models (architecture, behavior and information schema, Q5.1) and
 `docs/decisions.md`.
 
-**Phase 6 changes: none to this list.** Phase 6 changed one behavior: an SBOM upload with no
-`Content-Type` is 400 (issue 3b, P5-Q9). That is an input rule inside the SBOM upload, not a new
-model element, so it adds no requirement. The tester doesn't check media types (the acceptance
-tests do, in `tests/acceptance/test_sbom_media_type.py`), so DR-04 doesn't claim that rule. If the
-team's Phase 6 design adds or changes requirements, change this table and `tester/model.py`
-together.
+**Phase 6 changes: no new requirement; DR-04 widened.** Phase 6 changed one behavior: an SBOM
+upload with no `Content-Type` is 400 (issue 3b), completing the agreed media-type rule (P5-Q9).
+That is an input rule inside the SBOM upload, not a new model element, so DR-04 now names it, and
+the tester checks it (`decision.sbom_text_plain`, `decision.sbom_no_content_type`,
+`decision.sbom_cyclonedx_json`). If the team's Phase 6 design adds or changes requirements,
+change this table and `tester/model.py` together.
 
 This is the mapping the course's spec v2 asks for in the tester's **model coverage**
 (`coverage.model`). The tester reports it only when it tests our own system.
@@ -25,7 +25,7 @@ differ, or if a mapped check no longer exists.
 | DR-01 | A release's support status is computed on every read from the injectable clock and is never stored. | Information schema; architecture (clock) | `ac01.*` |
 | DR-02 | A release is unique per product and version, and an unknown release is 404. | Information schema | `contract.duplicate`, `contract.unknown_release` |
 | DR-03 | The components of a valid CycloneDX SBOM, nested ones flattened, are stored for its release and listed back. | Behavior (SBOM upload); information schema | `ac02.*` |
-| DR-04 | An SBOM upload checks the release first (404), then the JSON and the CycloneDX schema; a rejection states its reason and stores nothing. | Behavior (SBOM upload) | `ac03.*` |
+| DR-04 | An SBOM upload checks the release first (404), then the media type (JSON types only; no Content-Type is 400), then the JSON and the CycloneDX schema; a rejection states its reason and stores nothing. | Behavior (SBOM upload) | `ac03.*`, `decision.sbom_text_plain`, `decision.sbom_no_content_type`, `decision.sbom_cyclonedx_json` |
 | DR-05 | A new valid SBOM replaces the release's components in one transaction; an invalid one leaves them unchanged. | Behavior (SBOM upload) | `contract.replace`, `contract.invalid_keeps_existing` |
 | DR-06 | The CVE query asks the vulnerability source first (503 when it is unreachable), then answers 404 for an unknown CVE. | Behavior (CVE query); architecture | `ac05.*` |
 | DR-07 | Affected releases come from purl matching against stored components and are grouped by support status at the clock's time. | Behavior (CVE query) | `ac04.*` |

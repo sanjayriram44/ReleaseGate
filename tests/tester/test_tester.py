@@ -168,3 +168,52 @@ def test_system_without_incidents_fails_ac06(
     report = run(system(tmp_path), FIXTURES, "http://testserver")
     assert report.error is None
     assert {"ac06.mandatory", "ac06.voluntary", "ac07.initial"} <= set(failed(report))
+
+
+MEDIA_CHECKS = (
+    "decision.sbom_text_plain",
+    "decision.sbom_no_content_type",
+    "decision.sbom_cyclonedx_json",
+)
+
+
+def _rewriting(tmp_path: Path, content_type: Any) -> httpx.Client:
+    """Our system behind a proxy that rewrites the Content-Type of SBOM uploads:
+    content_type(original or None) gives the header to send (None: send none)."""
+    inner = system(tmp_path)
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        headers = {k: v for k, v in request.headers.items() if k.lower() != "content-type"}
+        sent = request.headers.get("content-type")
+        if request.method == "PUT" and request.url.path.endswith("/sbom"):
+            sent = content_type(sent)
+        if sent is not None:
+            headers["Content-Type"] = sent
+        r = inner.request(
+            request.method, request.url.path, content=request.content, headers=headers
+        )
+        return httpx.Response(r.status_code, content=r.content, headers=r.headers)
+
+    return httpx.Client(base_url="http://media", transport=httpx.MockTransport(handle))
+
+
+def test_media_type_checks_are_required_and_pass_on_our_system(tmp_path: Path) -> None:
+    report = run(system(tmp_path), FIXTURES, "http://testserver")
+    checks = {c.id: c for c in report.checks}
+    for cid in MEDIA_CHECKS:
+        assert checks[cid].required and checks[cid].passed, cid
+
+
+def test_a_target_ignoring_the_media_type_fails_the_rejection_checks(tmp_path: Path) -> None:
+    report = run(_rewriting(tmp_path, lambda _: "application/json"), FIXTURES, "http://media")
+    assert {"decision.sbom_text_plain", "decision.sbom_no_content_type"} <= set(failed(report))
+    assert "decision.sbom_cyclonedx_json" not in failed(report)
+
+
+def test_a_target_refusing_the_cyclonedx_type_fails_its_check(tmp_path: Path) -> None:
+    def no_cyclonedx(sent: str | None) -> str | None:
+        return "text/plain" if sent and "cyclonedx" in sent else sent
+
+    report = run(_rewriting(tmp_path, no_cyclonedx), FIXTURES, "http://media")
+    assert "decision.sbom_cyclonedx_json" in failed(report)
+    assert "decision.sbom_text_plain" not in failed(report)
