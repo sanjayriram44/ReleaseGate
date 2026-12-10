@@ -15,6 +15,7 @@ from app.main import create_app as create_system
 from tester.coverage import ACCEPTANCE_CRITERIA, OPERATIONS, is_entry
 from tester.main import create_app as create_tester
 from tester.model import DESIGN_REQUIREMENTS
+from tester.plan import PLANNED
 
 H = {"X-User-Id": "alice"}
 OUTCOMES = {"pass", "fail", "error", "skip"}
@@ -228,6 +229,42 @@ def test_tester_session_rules(tmp_path: Path) -> None:
     assert is_error(c.post("/test/run", json={}), 400, "tester")
     assert is_error(c.get("/test/report", params={"session_id": "nope"}), 404, "tester")
     assert is_error(c.get("/test/report"), 400, "tester")
+
+
+def test_a_target_lost_mid_run_still_lists_every_planned_test(tmp_path: Path) -> None:
+    def drop(method: str, url: str, kw: dict[str, Any]) -> Any:
+        if method == "POST" and url == "/api/v1/incidents":
+            raise httpx.ConnectError("connection refused")
+        return None
+
+    c, _ = make_tester(tmp_path, rewrite=drop)
+    sid = c.post("/test/setup", json={"target_url": "http://s:8080"}).json()["session_id"]
+    r = c.post("/test/run", json={"session_id": sid})
+    assert r.status_code == 200  # a target failure appears in a normally completed report
+    results = r.json()["results"]
+    assert [x["test_id"] for x in results] == [p[0] for p in PLANNED]  # each exactly once
+    stopped = next(x for x in results if x["outcome"] == "error")
+    assert (stopped["test_id"], stopped["source"]) == ("ac06.mandatory", "communication")
+    after = results[results.index(stopped) + 1 :]
+    assert after and all(x["outcome"] == "skip" and x["message"].strip() for x in after)
+
+
+def test_a_tester_abort_keeps_the_recorded_results(tmp_path: Path) -> None:
+    def crash(method: str, url: str, kw: dict[str, Any]) -> Any:
+        if url == "/test/report":  # the coverage read after the suite: a tester bug
+            raise RuntimeError("boom")
+        return None
+
+    c, _ = make_tester(tmp_path, rewrite=crash)
+    sid = c.post("/test/setup", json={"target_url": "http://s:8080"}).json()["session_id"]
+    assert is_error(c.post("/test/run", json={"session_id": sid}), 500, "tester")
+    stored = c.get("/test/report", params={"session_id": sid})
+    assert stored.status_code == 200
+    results = stored.json()["results"]
+    assert [x["test_id"] for x in results[:-1]] == [p[0] for p in PLANNED]
+    assert all(x["outcome"] == "pass" for x in results[:-1])
+    assert (results[-1]["test_id"], results[-1]["source"]) == ("suite.aborted", "tester")
+    assert is_error(c.post("/test/run", json={"session_id": sid}), 409, "tester")  # no rerun
 
 
 def test_another_teams_system_gets_no_model_coverage(tmp_path: Path) -> None:

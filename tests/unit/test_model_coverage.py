@@ -60,7 +60,7 @@ def test_results_map_checks_to_outcomes() -> None:
         _check("e", False, None, required=False),
     ]
     report.error = "Target unreachable: GET /x: ConnectError"
-    out = results(report)
+    out = results(report, planned=())  # no plan: test_suite_results.py covers it
     assert [(r["test_id"], r["outcome"], r.get("source")) for r in out] == [
         ("a", "pass", None),
         ("b", "fail", None),

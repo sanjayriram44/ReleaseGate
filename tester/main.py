@@ -27,7 +27,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from tester.checks import Fixtures, Report, run
 from tester.coverage import is_entry, unavailable
 from tester.harness import SOURCES, CollapseSlashes, HarnessError, tester_router
-from tester.suite import suite_report
+from tester.suite import aborted_results, suite_report
 
 # Accepted names for the system under test in /test/setup and /test/run.
 TARGET_KEYS = (
@@ -229,6 +229,7 @@ def create_app(
     def harness_run(session_id: str, session: dict[str, Any]) -> dict[str, Any]:
         target = session["target_base_url"]
         report = execute(target)
+        session["suite"] = report  # kept if the tester aborts after the suite (aborted_results)
         code = _system_code_coverage(target, session_id)
         return suite_report(
             session_id, session["target_url"], report, code, bool(session.get("own_system"))
@@ -241,6 +242,7 @@ def create_app(
             "one suite report with results and coverage; report returns that stored report.",
             harness_setup,
             harness_run,
+            lambda session, message: aborted_results(session.get("suite"), message),
         )
     )
 

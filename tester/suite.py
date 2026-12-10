@@ -3,7 +3,10 @@
 Each check becomes one result with a unique test_id, an outcome (pass, fail, error or skip) and a
 nonempty message. A check that failed because the target answered with an internal failure (5xx
 other than the contract's 503 for an unreachable vulnerability source) is an error with source
-"system". If the run stopped early, one more result records why, with the error's source.
+"system". Every planned test (tester/plan.py) appears exactly once: if the run stopped early, the
+first test it never reached is an error with the stop's source (communication when the target
+stopped answering) and the rest are skips; a planned test a completed run never reached is a skip.
+If the tester itself aborts, the results it recorded are kept the same way, with source tester.
 """
 
 from typing import Any
@@ -11,6 +14,7 @@ from typing import Any
 from tester.checks import Check, Report
 from tester.coverage import component, system
 from tester.model import model
+from tester.plan import PLANNED
 
 MESSAGE_LIMIT = 400
 
@@ -30,7 +34,10 @@ def _outcome(check: Check) -> tuple[str, str | None]:
     return "fail", None
 
 
-def results(report: Report) -> list[dict[str, Any]]:
+Plan = tuple[tuple[str, str, bool], ...]
+
+
+def _recorded(report: Report) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
     for check in report.checks:
@@ -44,9 +51,48 @@ def results(report: Report) -> list[dict[str, Any]]:
             item["source"] = source
         item.update({"message": _message(check), "ac": check.ac, "required": check.required})
         out.append(item)
-    if report.error:
-        source = "communication" if report.error.startswith("Target unreachable") else "system"
-        out.append(
+    return out
+
+
+def _unreached(
+    recorded: list[dict[str, Any]], planned: Plan, error: str | None, source: str
+) -> list[dict[str, Any]]:
+    """The planned tests not in recorded: with an error, the first is the test it prevented (an
+    error with source) and the rest are skips; without one, all are skips."""
+    ran = {item["test_id"] for item in recorded}
+    out: list[dict[str, Any]] = []
+    for test_id, ac, required in planned:
+        if test_id in ran:
+            continue
+        if error and not out:
+            item = {
+                "test_id": test_id,
+                "outcome": "error",
+                "source": source,
+                "message": f"Not evaluated: the suite stopped here. {error}",
+            }
+        elif error:
+            item = {
+                "test_id": test_id,
+                "outcome": "skip",
+                "message": "Not executed: the suite stopped before this test.",
+            }
+        else:
+            item = {
+                "test_id": test_id,
+                "outcome": "skip",
+                "message": "Not executed: an earlier step didn't give this test what it needs.",
+            }
+        out.append({**item, "ac": ac, "required": required})
+    return out
+
+
+def results(report: Report, planned: Plan = PLANNED) -> list[dict[str, Any]]:
+    out = _recorded(report)
+    source = "communication" if (report.error or "").startswith("Target unreachable") else "system"
+    unreached = _unreached(out, planned, report.error, source)
+    if report.error and not unreached:  # everything planned ran: still say why it stopped
+        unreached = [
             {
                 "test_id": "suite.stopped",
                 "outcome": "error",
@@ -55,8 +101,27 @@ def results(report: Report) -> list[dict[str, Any]]:
                 "ac": "suite",
                 "required": True,
             }
-        )
-    return out
+        ]
+    return out + unreached
+
+
+def aborted_results(
+    report: Report | None, message: str, planned: Plan = PLANNED
+) -> list[dict[str, Any]]:
+    """The results an aborted tester keeps (spec v2): what was recorded, the test the abort
+    prevented as an error with source tester, and skips for the rest. With a finished suite's
+    report (the abort came after it), every result is kept and the abort is one more error."""
+    if report is None:
+        return _unreached([], planned, message, "tester")
+    aborted = {
+        "test_id": "suite.aborted",
+        "outcome": "error",
+        "source": "tester",
+        "message": f"After the suite finished: {message}",
+        "ac": "suite",
+        "required": True,
+    }
+    return [*results(report, planned), aborted]
 
 
 def summary(items: list[dict[str, Any]]) -> dict[str, int]:

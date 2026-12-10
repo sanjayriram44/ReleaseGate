@@ -107,9 +107,12 @@ ready, 500 aborted or failed.
 | `POST /test/run` | none (not required) | `{"session_id"}`: runs AC-01..AC-09 against the target's project API, 200 with the suite report; 409 for a second run of the same session |
 | `GET /test/report?session_id=…` | the session's code coverage | the stored suite report; 409 before the suite ends |
 
-The suite report has `session_id`, `target_url`, one `results` entry per check (`test_id`,
+The suite report has `session_id`, `target_url`, one `results` entry per planned test (`test_id`,
 `outcome` pass/fail/error/skip, `message`, plus `source` for errors), and `coverage` entries of
-`{covered, total, basis}`:
+`{covered, total, basis}`. All 111 planned tests (`tester/plan.py`) appear exactly once. If the
+target stops answering mid-run, the test it prevented is an `error` (source `communication`) and
+the rest are `skip`, in a normal 200 report. If the tester itself aborts (500), `GET /test/report`
+keeps what was recorded the same way, with source `tester`. Coverage entries:
 - `code`: copied from the system's `/test/report`. Ours is null, with the reason: runtime
   instrumentation isn't enabled on the deployed service.
 - `component`: contract API operations called, out of 14.

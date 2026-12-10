@@ -323,12 +323,20 @@ def system_router(description: str, prepare: Prepare, code_coverage: CodeCoverag
 
 TesterSetup = Callable[[str, dict[str, Any]], dict[str, Any]]
 TesterRun = Callable[[str, dict[str, Any]], dict[str, Any]]
+AbortResults = Callable[[dict[str, Any], str], list[dict[str, Any]]]
 
 
-def tester_router(description: str, setup: TesterSetup, run: TesterRun) -> APIRouter:
+def tester_router(
+    description: str,
+    setup: TesterSetup,
+    run: TesterRun,
+    abort_results: AbortResults | None = None,
+) -> APIRouter:
     """setup(session_id, params) checks the target, prepares it through its system setup and
     returns the fields to keep (target_url, ...), or raises HarnessError. run(session_id, session)
-    runs the suite and returns the complete suite report. One run per session."""
+    runs the suite and returns the complete suite report. One run per session. If the run aborts,
+    abort_results(session, message) gives the results to keep (spec v2: recorded outcomes, the
+    test the abort prevented as an error with source tester, skips for the rest)."""
     router = APIRouter(prefix="/test", tags=["autograder harness"])
     sessions = Sessions()
     _info(
@@ -396,11 +404,12 @@ def tester_router(description: str, setup: TesterSetup, run: TesterRun) -> APIRo
             if exc.status == 409:  # the target is busy with another run: nothing ran
                 session["state"] = "ready"
                 return error(exc)
-            session.update(state="aborted", report=_aborted(sid, session, exc.message))
+            kept = _aborted(sid, session, exc.message, abort_results)
+            session.update(state="aborted", report=kept)
             return error(HarnessError(500, exc.message, exc.source))
         except Exception as exc:  # noqa: BLE001 - the tester itself failed
             message = f"the tester aborted: {type(exc).__name__}: {exc}"
-            session.update(state="aborted", report=_aborted(sid, session, message))
+            session.update(state="aborted", report=_aborted(sid, session, message, abort_results))
             return error(HarnessError(500, message, "tester"))
         session.update(state="completed", report=report)
         return report
@@ -429,19 +438,29 @@ def tester_router(description: str, setup: TesterSetup, run: TesterRun) -> APIRo
     return router
 
 
-def _aborted(sid: str, session: dict[str, Any], message: str) -> dict[str, Any]:
-    """What an aborted run keeps: the error, and every coverage measure unavailable."""
+def _aborted(
+    sid: str, session: dict[str, Any], message: str, abort_results: AbortResults | None
+) -> dict[str, Any]:
+    """What an aborted run keeps: the results so far, and every coverage measure unavailable."""
     why = "The tester aborted before the suite finished."
+    kept = (
+        abort_results(session, message)
+        if abort_results is not None
+        else [
+            {"test_id": "suite.aborted", "outcome": "error", "source": "tester", "message": message}
+        ]
+    )
+    counts = {"pass": 0, "fail": 0, "error": 0, "skip": 0}
+    for item in kept:
+        counts[item["outcome"]] += 1
     return {
         "session_id": sid,
         "target_url": session.get("target_url", ""),
-        "results": [
-            {"test_id": "suite.aborted", "outcome": "error", "source": "tester", "message": message}
-        ],
+        "results": kept,
         "coverage": {
             "code": unavailable(why),
             "component": unavailable(why),
             "system": unavailable(why),
         },
-        "summary": {"pass": 0, "fail": 0, "error": 1, "skip": 0},
+        "summary": counts,
     }
