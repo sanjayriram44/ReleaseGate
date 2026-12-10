@@ -39,8 +39,8 @@ task gets a question, not a guess. `scripts/metrics.py` lists the blocked items 
 - [x] `PUT /api/v1/test/vulnerability-source` + `FixtureSource` — proof: acceptance tests
 - [x] `GET /api/v1/vulnerabilities/{cveId}/affected-releases` — proof: AC-05, then AC-04
 - [x] AC-04 fixtures drafted (`sbom_patched.json`, `vulnerabilities.json`, `cve_dataset.json`, `ground_truth.json`) — proof: `tests/acceptance/test_ac04_fixture.py`
-- [ ] AC-04 fixtures verified by one checker per team — proof: names and date in `docs/decisions.md` and `fixtures/README.md`. Team 6 done (Donovan Baran, 2026-11-18). **blocked: Team 2's checker (P5-Q11)**
-- [ ] Production vulnerability source — proof: decision in `docs/decisions.md`. **blocked: instructor sign-off for the OSV snapshot (Q8)**
+- [ ] AC-04 fixtures verified by one checker per team — proof: names and date in `docs/decisions.md` and `fixtures/README.md`. Team 6 done (Donovan Baran, 2026-11-18). Team 2's sign-off moved to Phase 6 (**G5**)
+- [ ] Production vulnerability source — proof: decision in `docs/decisions.md`. Moved to Phase 6 ("Needed from people")
 - [x] `/health` reports the built commit (`GIT_SHA` build arg; `unknown` when unset) — proof: `tests/acceptance/test_test_support.py::test_health_reports_the_built_commit`
 - [x] Reset clears incidents, submissions and vulnerability records; `/health` reports source mode — proof: acceptance tests
 - [x] Tester checks and harness `/test/run` for AC-04..AC-07 — proof: `tests/tester`, `tests/test_harness.py`
@@ -90,7 +90,7 @@ task gets a question, not a guess. `scripts/metrics.py` lists the blocked items 
 - [x] Team 2 agrees the contract commit and applies it to their copy — proof: Team 2's answers in `docs/decisions.md` ("Phase 5", recorded 2026-11-22)
 - [ ] Make the tester checks that rest on the Phase 5 answers required now that Team 2 has agreed (CLAUDE.md §7 rule 4): `ac08.*.put_body`, the AC-08 edge cases (and their `required` flags in `fixtures/report_cases.json`), `ac09.actions`, `ac09.entity_types` — proof: `tests/tester/test_phase5.py`
 - [x] AC-08 acceptance test from `fixtures/report_cases.json` — proof: `tests/acceptance/test_reports.py::test_ac08_reports_from_the_fixture`. The fixture is still a DRAFT
-- [ ] `fixtures/report_cases.json` verified by one checker per team — proof: names and date in `docs/decisions.md` and `fixtures/README.md`. **blocked: P5-Q11 checkers**
+- [ ] `fixtures/report_cases.json` verified by one checker per team — proof: names and date in `docs/decisions.md` and `fixtures/README.md`. Moved to Phase 6 (**G5**: Team 6's AC-08 checker, Team 2's sign-off)
 - [x] AC-09 acceptance test (four events in order, clock timestamps, rejected request adds nothing, PATCH/DELETE 405 leave the log unchanged) — proof: `tests/acceptance/test_ac09_audit.py`. Action names agreed with Team 2 (P5-Q7)
 - [x] `docs/audit-immutability.md`: write-route inventory, triggers, INSERT-only `audit.py`, 405 routes, gated `reset()`, known limits — proof: each claim names its test
 - [ ] A team member reviews `docs/audit-immutability.md` (AC-09 code-inspection evidence)
@@ -109,8 +109,8 @@ task gets a question, not a guess. `scripts/metrics.py` lists the blocked items 
 - [x] `post_deploy_check.sh --full --confirm-reset [--restart-cmd] [--report]` (tester AC-01..AC-09, smoke.sh, AC-10 snapshot → restart → verify, re-seed at real time; PASS/FAIL per step; report with `Result`, `**AC-10:**`, `Latency`) and `deploy/gcp.sh full`; the report operations are in the non-destructive checks via `app/contract_status.py` — proof: `tests/unit/test_post_deploy_full.py`; local end-to-end run with a real restart and a stub-gcloud dry run of `gcp.sh full` (2026-11-18)
 - [x] README (Phase 5 scope, report and audit models, known limitations, full live run), `docs/decisions.md`, `fixtures/README.md` Phase 5 section — proof: the files; a team member's review is still welcome
 - [x] Full live run (AC-01..AC-10) on `c188b54`: 97/97, AC-10 PASS across `docker compose restart api` — proof: `docs/test-reports/2026-11-18-deploy-full-c188b54.md`; rerun on `271da8e` (main): `docs/test-reports/2026-11-18-deploy-full.md`
-- [ ] Final cross-team run, ours → Team 2 (AC-01..AC-09, AC-10 two-step if they cooperate) — proof: `docs/test-reports/YYYY-MM-DD-cross-team-ours-to-team2.md` with `Result: X/Y passed (in scope)`. **blocked: Team 2's final URL and run window (P5-Q10)**
-- [ ] Final cross-team run, Team 2 → ours — proof: `docs/test-reports/YYYY-MM-DD-cross-team-team2-to-ours.md`. **blocked: P5-Q10**
+- [x] Final cross-team run, ours → Team 2 (AC-01..AC-09) — proof: `docs/test-reports/2026-11-22-cross-team-ours-to-team2.md` (89/89); rerun 2026-12-06 for the Phase 4 regrade, 89/89
+- [ ] Final cross-team run, Team 2 → ours — ran 2026-11-22 (393/395); the written report moved to Phase 6 (**G3**)
 - [x] Tag `phase5` on the deployed commit (human, 2026-11-18): `phase5` → `c188b54` — proof: `git ls-remote --tags origin`; G6 row met. Move it if a later code change is redeployed
 - [x] Bring live up to `main`: deployed `271da8e` and reran `gcp.sh full` (97/97, AC-10 PASS; both `/test` pages say AC-01..AC-09) — proof: `docs/test-reports/2026-11-18-deploy.md`, `2026-11-18-deploy-full.md`
 - [x] Move the `phase5` tag from `c188b54` to the live `271da8e` (2026-11-18, at Daksh's request) — proof: `git ls-remote --tags origin`; G6 row met
@@ -132,3 +132,63 @@ Status summary with evidence: `docs/PHASE5_PROGRESS.md`.
 - [ ] Spec housekeeping list in CLAUDE.md §10 (Phase 2 grader points 5.1, 3.2, 7.1, 3.1, 2.3, 9.1, 10, and the report text fixes)
 - [ ] Uptime monitor on `/health`
 - [x] Re-seed the live demo release (ExampleGateway 1.0.0 + `fixtures/sbom_25_components.json`, CVE records, one incident) — 2026-11-01
+
+## Phase 6
+
+Goals: `docs/goals.md` (G2–G9 confirmed 2026-12-10; G1 waits for the assignment text). Items
+come from `docs/PHASE6_PREP.md` §3 (Phase 2 commitments still open) and §4 (what we need from
+the team). Each item starts with its goal in bold; `scripts/metrics.py` counts the **G5** and
+**G6** items for `docs/metrics.md`. **human task** marks work only a person can do.
+
+### Built and tested here
+
+- [x] **G2** `scripts/metrics.py` measures the Phase 6 goals; `docs/metrics.md` regenerated — proof: `tests/unit/test_metrics.py` (`b819900`)
+- [ ] **G4** 3b SBOM upload with **no** `Content-Type` → 400 `INVALID_REQUEST` `Content-Type must be application/json` (P5-Q9, agreed); every helper, script and tester check sends one — proof: `test_missing_content_type_*` in `tests/acceptance/test_sbom_media_type.py`; G4 row met in `docs/metrics.md`
+- [ ] **G6** Draft the replacement text for every Phase 2 grading deduction and report text fix, with the open questions for the team — proof: `docs/spec-updates-phase6.md`
+- [ ] **G7** Deploy 3b (and any later Phase 6 code), post-deploy checks pass, live `/health` commit = deployed commit — proof: `docs/test-reports/YYYY-MM-DD-deploy.md`; G7 row. **Ask before deploying**
+- [ ] **G7** Try the README restore steps once on the VM (backups run nightly; restore never tried) — proof: a Phase 6 deploy report with a `**Restore test:** PASS` line. **Ask before touching the VM**
+- [ ] **G2** Full live run (AC-01..AC-10) on the deployed Phase 6 commit; re-seed the demo — proof: `docs/test-reports/YYYY-MM-DD-deploy-full.md` with `Result:`, `**AC-10:** PASS` and `Latency:` (G2, G9). **Resets the live system: ask first**
+
+### Interoperability (G3)
+
+- [ ] **G3** Written report of Team 2 → ours with every failure and its owner: the 393/395 run of 2026-11-22 (missing `Content-Type`: ours, issue 3b; "a null report field": owner not yet known, since our null-is-missing behavior is the agreed P5-Q2 answer), or a new run after 3b is deployed — proof: `docs/test-reports/YYYY-MM-DD-cross-team-team2-to-ours.md` with `Result: X/Y passed (in scope)`. **blocked: Team 2's written results (PHASE6_PREP §4)**
+- [ ] **G3** Final cross-team run ours → Team 2 for Phase 6, if the assignment asks for a new one (latest: 89/89, 2026-12-06) — proof: `docs/test-reports/YYYY-MM-DD-cross-team-ours-to-team2.md`. **blocked: the Phase 6 assignment text and a run window with Team 2**
+
+### Human-verified correctness (G5)
+
+- [x] **G5** Team 6 checks the AC-04 fixtures — proof: Donovan Baran, 2026-11-18, in `docs/decisions.md` and `fixtures/README.md`
+- [ ] **G5** Team 2 checks the AC-04 fixtures (named checker: Pataraphol Keeraswangporn) — proof: name and date in `docs/decisions.md` and `fixtures/README.md`. **human task**; **blocked: Team 2's sign-off (P5-Q11)**
+- [ ] **G5** Team 6 names its AC-08 checker, who checks `fixtures/report_cases.json` — proof: name and date in `docs/decisions.md` and `fixtures/README.md`. **human task**
+- [ ] **G5** Team 2 checks `fixtures/report_cases.json` (named checker: Chris Feng) — proof: name and date in `docs/decisions.md` and `fixtures/README.md`. **human task**; **blocked: Team 2's sign-off (P5-Q11)**
+- [ ] **G5** A team member reviews the deadline logic (`0f2e32e`, needs-human-review) and its tests — proof: reviewer's name and date here. **human task**
+- [ ] **G5** A team member reviews the timestamp formatter change (`2591c73`, needs-human-review) — proof: reviewer's name and date here. **human task**
+- [ ] **G5** A team member reviews the report logic (`app/services/reports.py`, needs-human-review) and `tests/unit/test_reports.py` — proof: reviewer's name and date here. **human task**
+- [ ] **G5** A team member reviews `docs/audit-immutability.md` (AC-09 code-inspection evidence) — proof: reviewer's name and date here. **human task**
+- [ ] **G5** The team reviews the design requirements behind model coverage (`docs/design-requirements.md`, `tester/model.py`) — proof: reviewer's name and date here. **human task**
+
+### Specification and docs current (G6; Phase 2 grading deductions)
+
+Each line: the replacement text is drafted in `docs/spec-updates-phase6.md`; a person applies it
+to the shared specification (Phase 2 report and diagrams) and ticks it here.
+
+- [ ] **G6** 2.3 (−0.25) Hour estimates as ranges, per team — proof: shared spec §2.3 updated. **human task** (the estimates come from the team)
+- [ ] **G6** 3.1 (−0.25) Security and quality requirements in detail, with what is left out and why — proof: shared spec §3.1 updated. **human task**
+- [ ] **G6** 3.2 (−0.25) Deadline status names in the diagrams: `pending` / `met` / `overdue` / `not_applicable`, no `Waiting` / `Late` — proof: shared diagrams updated. **human task**
+- [~] **G6** 5.1 (−0.25) Required fields per report stage — done in `docs/openapi.yaml` (`x-fields-by-stage`, contract 1.1.0); proof: shared report text §5 updated. **human task**
+- [ ] **G6** 7.1 (−0.25) Diagrams 2.1, 3.1, 7.1: no timer service, no deadline alerts, no "return the stored SBOM"; 7.1 routes match the contract — proof: shared diagrams updated. **human task**
+- [ ] **G6** 9.1 (−0.25) An owner for each risk — proof: shared spec §9.1 updated. **human task** (the owners come from the team)
+- [ ] **G6** 10 (−0.25) References numbered in order of first use — proof: shared spec §10 updated. **human task**
+- [ ] **G6** Report text fixes: `awareness_time` → `awareness_at` (§1.3); AC-05 uses `PUT /test/vulnerability-source` with `mode: unreachable` (§4.3); §6.4 scope-cut sentence → "any scope change needs both teams and instructor sign-off" — proof: shared spec updated. **human task**
+- [ ] **G6** README "Known limitations" and scope match the deployed Phase 6 system — proof: README checked against live `/health` commit and `/openapi.json` after the Phase 6 deploy
+
+### Operations (G7)
+
+- [ ] **G7** Uptime monitor on `/health` — proof: a Phase 6 deploy report with a `**Uptime monitor:** PASS` line naming the service. **human task** (needs an account)
+- [ ] **G7** Tag `phase6` on the deployed commit (`git tag phase6 <sha> && git push origin phase6`) — proof: `git ls-remote --tags origin`; G7 row. **human task**
+
+### Needed from people (PHASE6_PREP §4)
+
+- [ ] **G1** Save the Phase 6 assignment text as `docs/phase6_assignment.md`, then set G1 in `docs/goals.md` and write the Phase 6 handoff — **human task**; **blocked: the assignment text**. Until then, no change to `app/harness.py`, `tester/harness.py` or the `/test` endpoints
+- [ ] Phase 4 and Phase 5 grades and grader feedback recorded; each piece of feedback becomes an issue here — **human task**
+- [ ] Phase 6 deadline, and whether (and how long) the VM must stay up — **human task** (billing)
+- [ ] Production vulnerability source (OSV snapshot instead of Dependency-Track) — proof: decision in `docs/decisions.md`. **human task**; **blocked: instructor sign-off (Q8)**

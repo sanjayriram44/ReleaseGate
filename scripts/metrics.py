@@ -251,19 +251,6 @@ def goal_items(goal: str) -> tuple[int, list[str]]:
     return done, titles
 
 
-def _open_items(goal: str) -> list[str]:
-    return [
-        m.group(3)
-        for line in _phase6_section()
-        if (m := GOAL_ITEM.match(line)) and m.group(2) == goal and m.group(1) != "x"
-    ]
-
-
-def _short(title: str, width: int = 60) -> str:
-    title = re.sub(r"\s+—\s+proof:.*$", "", title).replace("|", "/")
-    return title if len(title) <= width else title[: width - 1].rstrip() + "…"
-
-
 def _prep_checklist_size() -> int:
     """How many items the spec-housekeeping checklist in docs/PHASE6_PREP.md §3 has."""
     count, inside = 0, False
@@ -366,9 +353,8 @@ def g5() -> tuple[str, str]:
     done, items = goal_items("G5")
     if not items:
         return "no **G5** items in the Phase 6 section of `docs/issues.md`", NOT_YET
-    still = _open_items("G5")
     value = f"{done}/{len(items)} done" + (
-        "; open: " + "; ".join(_short(t) for t in still) if still else ""
+        f"; {len(items) - done} open (`docs/issues.md`, Phase 6)" if done < len(items) else ""
     )
     return value, _yes(done == len(items))
 

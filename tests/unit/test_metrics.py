@@ -176,7 +176,7 @@ def test_g5_counts_the_human_checks(metrics: ModuleType, tmp_path: Path) -> None
     assert metrics.g5()[1].startswith(metrics.NOT_YET)  # no issues file yet
     write(tmp_path, "issues.md", ISSUES)
     value, met = metrics.g5()
-    assert "1/3 done" in value and "deadline logic" in value and met == "no"
+    assert "1/3 done; 2 open" in value and met == "no"
     write(tmp_path, "issues.md", ISSUES.replace("- [ ] **G5**", "- [x] **G5**"))
     assert metrics.g5()[1] == "yes"
 
