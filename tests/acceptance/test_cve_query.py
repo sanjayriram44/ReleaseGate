@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from tests.sbom_helpers import raw
 
 H = {"X-User-Id": "alice"}
+JSON = {**H, "Content-Type": "application/json"}
 WERKZEUG = "pkg:pypi/werkzeug@2.2.2"
 
 
@@ -36,7 +37,8 @@ def make_release(client: TestClient, product: str, version: str, end: str, purls
         comps.append(comp)
     doc = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1, "components": comps}
     assert (
-        client.put(f"/api/v1/releases/{rid}/sbom", content=raw(doc), headers=H).status_code == 200
+        client.put(f"/api/v1/releases/{rid}/sbom", content=raw(doc), headers=JSON).status_code
+        == 200
     )
     return rid
 
@@ -194,7 +196,7 @@ def test_replacing_an_sbom_changes_the_answer(client: TestClient) -> None:
             }
         ],
     }
-    client.put(f"/api/v1/releases/{rid}/sbom", content=raw(doc), headers=H)
+    client.put(f"/api/v1/releases/{rid}/sbom", content=raw(doc), headers=JSON)
     assert query(client, "CVE-2023-25577").json()["supported"] == []
 
 

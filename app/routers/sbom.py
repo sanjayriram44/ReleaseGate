@@ -14,12 +14,11 @@ from app.services.sbom_validation import parse_and_validate
 
 router = APIRouter(prefix="/api/v1/releases", tags=["sbom"])
 
-# The media types an SBOM upload accepts, compared without parameters such as charset (P5-Q9
-# proposal; the contract's request body lists application/json). Anything else is a 400.
+# The media types an SBOM upload accepts, compared without parameters such as charset (P5-Q9,
+# agreed with Team 2; the contract's request body lists application/json). Anything else is a 400.
 SBOM_MEDIA_TYPES = frozenset({"application/json", "application/vnd.cyclonedx+json"})
-# A request with no Content-Type at all is undecided (P5-Q9 proposes a 400). Until Team 2 answers,
-# it is accepted as before.
-ALLOW_MISSING_CONTENT_TYPE = True
+# A request with no Content-Type at all is a 400 too (P5-Q9, agreed 2026-11-22; issue 3b).
+ALLOW_MISSING_CONTENT_TYPE = False
 
 _SBOM_REQUEST_BODY: dict[str, Any] = {
     "requestBody": {

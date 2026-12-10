@@ -1,7 +1,8 @@
 """The SBOM upload checks Content-Type: the contract's request body lists only application/json.
 
 Team 2's 2026-11-02 run stored an SBOM sent as text/plain (CLAUDE.md §4 item 3, P5-Q9). The
-accepted set is app.routers.sbom.SBOM_MEDIA_TYPES; a missing header is still open in P5-Q9.
+accepted set is app.routers.sbom.SBOM_MEDIA_TYPES. A missing header is a 400 too: agreed with
+Team 2 (P5-Q9, recorded 2026-11-22; issue 3b), and one of the two failures in their 393/395 run.
 """
 
 from pathlib import Path
@@ -75,16 +76,39 @@ def test_missing_user_is_still_reported_first(client: TestClient) -> None:
     assert r.status_code == 400 and "X-User-Id" in r.json()["error"]["message"]
 
 
-def test_missing_content_type_is_accepted_pending_p5_q9(client: TestClient) -> None:
-    # Undecided (P5-Q9 proposes 400). Until Team 2 answers, the behaviour doesn't change.
-    assert sbom_router.ALLOW_MISSING_CONTENT_TYPE is True
-    r = client.put(f"/api/v1/releases/{release(client)}/sbom", content=SBOM, headers=H)
-    assert r.status_code == 200
+def test_missing_content_type_is_agreed_as_400() -> None:
+    assert sbom_router.ALLOW_MISSING_CONTENT_TYPE is False  # P5-Q9
 
 
-def test_missing_content_type_is_400_when_disallowed(
+def test_missing_content_type_is_400_and_nothing_changes(client: TestClient) -> None:
+    rid = release(client)
+    assert put(client, rid, {**H, "Content-Type": "application/json"}).status_code == 200
+    before = (client.get(f"/api/v1/releases/{rid}/components").json(), audit_count(client))
+    r = put(client, rid, H)
+    assert "content-type" not in {k.lower() for k in r.request.headers}
+    assert r.status_code == 400 and r.json() == {"error": WRONG_TYPE}
+    after = (client.get(f"/api/v1/releases/{rid}/components").json(), audit_count(client))
+    assert after == before
+
+
+def test_missing_content_type_on_a_new_release_stores_nothing(client: TestClient) -> None:
+    rid = release(client)
+    events = audit_count(client)
+    r = put(client, rid, H)
+    assert r.status_code == 400 and r.json() == {"error": WRONG_TYPE}
+    assert client.get(f"/api/v1/releases/{rid}/components").json()["components"] == []
+    assert audit_count(client) == events
+
+
+def test_missing_content_type_still_reports_404_and_missing_user_first(client: TestClient) -> None:
+    assert put(client, "rel-does-not-exist", H).status_code == 404
+    r = put(client, release(client), {})
+    assert r.status_code == 400 and "X-User-Id" in r.json()["error"]["message"]
+
+
+def test_the_switch_still_accepts_a_missing_header_when_set(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(sbom_router, "ALLOW_MISSING_CONTENT_TYPE", False)
-    r = client.put(f"/api/v1/releases/{release(client)}/sbom", content=SBOM, headers=H)
-    assert r.status_code == 400 and r.json() == {"error": WRONG_TYPE}
+    # Kept so the pod can revert P5-Q9 with one constant; not the agreed behavior.
+    monkeypatch.setattr(sbom_router, "ALLOW_MISSING_CONTENT_TYPE", True)
+    assert put(client, release(client), H).status_code == 200
