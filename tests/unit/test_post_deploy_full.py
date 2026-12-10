@@ -159,11 +159,12 @@ def test_report_is_what_metrics_reads(tmp_path: Path, monkeypatch: pytest.Monkey
 
     metrics = load_metrics()
     monkeypatch.setattr(metrics, "REPORTS", reports)
-    run = metrics.latest_report("deploy", full_only=True, since=metrics.PHASE5_START)
+    run = metrics.latest_report("deploy", full_only=True)
     assert run is not None and run.passed == run.total and run.commit == SHA
-    in_process = {"AC-08": (1, 1), "AC-09": (1, 1)}
-    assert metrics.g1(in_process)[1] == "yes"
-    assert metrics.g4({"AC-04": (1, 1), "AC-05": (1, 1)})[1] == "yes"
+    in_process = {ac: (1, 1) for ac in metrics.IN_PROCESS_ACS}
+    value, met = metrics.g2(in_process, "500 passed")  # G2 reads the live AC-10 line
+    assert "AC-10 live PASS" in value and met == "yes"
+    assert metrics.g9(in_process)[1] == "yes"  # G9 reads the Latency line
 
 
 def test_main_needs_confirmation_for_full(capsys: pytest.CaptureFixture[str]) -> None:
