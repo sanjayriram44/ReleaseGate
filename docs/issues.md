@@ -144,7 +144,7 @@ the team). Each item starts with its goal in bold; `scripts/metrics.py` counts t
 
 - [x] **G2** `scripts/metrics.py` measures the Phase 6 goals; `docs/metrics.md` regenerated — proof: `tests/unit/test_metrics.py` (`b819900`)
 - [x] **G4** 3b SBOM upload with **no** `Content-Type` → 400 `INVALID_REQUEST` `Content-Type must be application/json` (P5-Q9, agreed); every helper, script and tester check sends one — proof: `test_missing_content_type_*` in `tests/acceptance/test_sbom_media_type.py`; G4 row met in `docs/metrics.md`
-- [ ] **G6** Draft the replacement text for every Phase 2 grading deduction and report text fix, with the open questions for the team — proof: `docs/spec-updates-phase6.md`
+- [x] **G6** Draft the replacement text for every Phase 2 grading deduction and report text fix, with the open questions for the team — proof: `docs/spec-updates-phase6.md`
 - [ ] **G7** Deploy 3b (and any later Phase 6 code), post-deploy checks pass, live `/health` commit = deployed commit — proof: `docs/test-reports/YYYY-MM-DD-deploy.md`; G7 row. **Ask before deploying**
 - [ ] **G7** Try the README restore steps once on the VM (backups run nightly; restore never tried) — proof: a Phase 6 deploy report with a `**Restore test:** PASS` line. **Ask before touching the VM**
 - [ ] **G2** Full live run (AC-01..AC-10) on the deployed Phase 6 commit; re-seed the demo — proof: `docs/test-reports/YYYY-MM-DD-deploy-full.md` with `Result:`, `**AC-10:** PASS` and `Latency:` (G2, G9). **Resets the live system: ask first**
