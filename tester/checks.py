@@ -1,8 +1,10 @@
 """Black-box checks of any ReleaseGate-compatible system over the shared HTTP contract.
 
-Required checks come from docs/openapi.yaml and AC-01..AC-09 and decide pass/fail.
-Informational checks cover provisional pod decisions (docs/decisions.md); they are reported
-but never fail a run, so another team is not penalised for a choice the pod has not made.
+Required checks come from docs/openapi.yaml, AC-01..AC-09 and the pod's agreed decisions
+(docs/decisions.md), and decide pass/fail. A check can also be informational (required=False):
+reported but never failing a run, for a pod proposal that isn't agreed yet. Today there are none:
+Team 2 agreed to every decision the tester checks (Phase 3; Phase 4 on 2026-11-01; Phase 5 on
+2026-11-22), so those checks became required in Phase 6.
 """
 
 import json
@@ -453,32 +455,29 @@ class Runner:
                 g,
             )
 
-        # Provisional pod decisions: reported, never counted.
+        # Agreed pod decisions (docs/decisions.md, Phase 3).
         self.expect_rejection(
             "info.missing_user_id",
-            "provisional",
+            "decision",
             "Missing X-User-Id → 400",
             self.put_sbom(rid, self.fx.sbom_bytes, headers=JSON),
             400,
-            required=False,
         )
         old = {**doc, "specVersion": "1.3"}
         self.expect_rejection(
             "info.spec_1_3",
-            "provisional",
+            "decision",
             "specVersion 1.3 rejected (pod proposal: accept 1.4–1.6)",
             self.put_sbom(rid, json.dumps(old).encode()),
             400,
-            required=False,
         )
         nover = {**doc, "components": [{"type": "library", "name": "x"}]}
         self.expect_rejection(
             "info.component_without_version",
-            "provisional",
+            "decision",
             "Component without version rejected",
             self.put_sbom(rid, json.dumps(nover).encode()),
             400,
-            required=False,
         )
 
     def audit_and_reset(self) -> None:

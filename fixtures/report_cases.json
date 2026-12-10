@@ -108,7 +108,7 @@
   "edge_cases": [
     {
       "key": "nothing_stored",
-      "required": false,
+      "required": true,
       "depends_on": ["P5-Q1"],
       "setup": "A new mandatory incident with no report data stored.",
       "request": "GET reports for each stage",
@@ -120,7 +120,7 @@
     },
     {
       "key": "blank_string_is_missing",
-      "required": false,
+      "required": true,
       "depends_on": ["P5-Q2"],
       "setup": "PUT vulnerability_notification with the complete case's data but user_mitigations set to \"   \".",
       "request": "GET reports/vulnerability_notification",
@@ -128,7 +128,7 @@
     },
     {
       "key": "empty_member_states_is_missing",
-      "required": false,
+      "required": true,
       "depends_on": ["P5-Q2"],
       "setup": "PUT early_warning with {\"member_states\": []}.",
       "request": "GET reports/early_warning",
@@ -136,14 +136,14 @@
     },
     {
       "key": "field_from_another_stage",
-      "required": false,
+      "required": true,
       "depends_on": ["P5-Q4"],
       "setup": "PUT early_warning with {\"member_states\": [\"DE\"], \"severity\": \"High\"}.",
       "expect": {"status": 400, "error_code": "INVALID_REQUEST", "stored": "nothing; the stage's previous data is unchanged"}
     },
     {
       "key": "invalid_stage",
-      "required": false,
+      "required": true,
       "depends_on": ["P5-Q5"],
       "request": "PUT report-data/interim_report and GET reports/interim_report",
       "expect": {"put_status": 400, "get_status": 400, "error_code": "INVALID_REQUEST"}

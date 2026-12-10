@@ -18,7 +18,7 @@ MESSAGE_LIMIT = 400
 def _message(check: Check) -> str:
     text = f"{check.title}. Expected {check.expected}; received {check.actual}."
     if not check.required:
-        text += " Informational: rests on a pod proposal that isn't agreed yet."
+        text += " Informational: a pod proposal not yet agreed; not counted in the result."
     return text if len(text) <= MESSAGE_LIMIT else text[: MESSAGE_LIMIT - 1] + "…"
 
 

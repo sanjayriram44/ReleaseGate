@@ -1,8 +1,9 @@
 """Phase 5 checks: report generation (AC-08, REQ-07) and the audit log (AC-09, REQ-08).
 
-Required checks follow the shared contract and the AC text (CLAUDE.md §6.8). Checks that rest on
-a proposed pod answer (docs/pod-questions-phase5.md, P5-Q1..Q7; not yet agreed with Team 2) are
-informational, so they never fail another team's run (CLAUDE.md §7 rule 4). AC-08's expected
+Required checks follow the shared contract, the AC text (CLAUDE.md §6.8) and the pod's Phase 5
+answers (docs/decisions.md, P5-Q1..Q7, agreed with Team 2 on 2026-11-22). The checks that rest on
+those answers were informational until then (CLAUDE.md §7 rule 4) and are required since Phase 6.
+AC-08's expected
 values come from fixtures/report_cases.json, a DRAFT until one checker per team verifies it
 (P5-Q11). AC-10 needs a restart, so it runs in two steps outside this run (tester/ac10.py).
 """
@@ -21,7 +22,7 @@ STAGES = ("early_warning", "vulnerability_notification", "final_report")
 REPORT_KEYS = {"incident_id", "stage", "generated_at", "data", "missing_fields"}
 AC09_START = "2026-11-20T09:00:00Z"
 AC09_USERS = ("tester-ac09-1", "tester-ac09-2", "tester-ac09-3", "tester-ac09-4")
-# Proposed (P5-Q7): informational until Team 2 agrees.
+# Agreed (P5-Q7, 2026-11-22).
 AC09_ACTIONS = ("RELEASE_REGISTERED", "SBOM_STORED", "INCIDENT_CREATED", "SUBMISSION_RECORDED")
 AC09_ENTITY_TYPES = ("release", "release", "incident", "incident")
 
@@ -126,12 +127,11 @@ def ac08(r: "Runner") -> None:
                 r.record(
                     f"ac08.{key}.put_body",
                     "AC-08",
-                    "PUT report data returns the stage's GeneratedReport (P5-Q3, proposed)",
+                    "PUT report data returns the stage's GeneratedReport (P5-Q3)",
                     resp.status_code == 200 and shaped,
                     "200 with a GeneratedReport body",
                     f"{resp.status_code}, keys {sorted(keys)}",
                     resp,
-                    required=False,
                 )
 
     r.set_clock(clock)
@@ -181,8 +181,8 @@ def ac08(r: "Runner") -> None:
 
 
 def _ac08_edges(r: "Runner", iid: str, clock: str) -> None:
-    """The fixture's edge cases: unknown incident is required (404 is in the contract); the rest
-    rest on proposals and are informational."""
+    """The fixture's edge cases: unknown incident (404 is in the contract) and the cases that rest
+    on the agreed P5-Q1..Q6 answers; all required."""
     cases = r.fx.reports
     fields = cases["stage_fields"]
     for stage, method in (("early_warning", "PUT"), ("early_warning", "GET")):
@@ -224,7 +224,6 @@ def _ac08_edges(r: "Runner", iid: str, clock: str) -> None:
             f"200, data={{}}, missing_fields={want}",
             f"{g.status_code}, {json.dumps(report)[:160]}",
             g,
-            required=False,
         )
     r.record(
         "ac08.read_only",
@@ -233,7 +232,6 @@ def _ac08_edges(r: "Runner", iid: str, clock: str) -> None:
         len(_events(r)[1]) == before,
         f"{before} events",
         f"{len(_events(r)[1])} events",
-        required=False,
     )
 
     complete = cases["incidents"][0]["report_data"]
@@ -249,7 +247,6 @@ def _ac08_edges(r: "Runner", iid: str, clock: str) -> None:
         "['user_mitigations']",
         f"{g.status_code}, {got}",
         g,
-        required=False,
     )
     _put(r, fresh, "early_warning", {"member_states": []})
     g = _get(r, fresh, "early_warning")
@@ -262,7 +259,6 @@ def _ac08_edges(r: "Runner", iid: str, clock: str) -> None:
         "['member_states']",
         f"{g.status_code}, {got}",
         g,
-        required=False,
     )
 
     _put(r, fresh, "early_warning", {"member_states": ["DE"]})
@@ -278,7 +274,6 @@ def _ac08_edges(r: "Runner", iid: str, clock: str) -> None:
         "400 INVALID_REQUEST; data still {member_states: [DE]}",
         f"{resp.status_code}, data={after.get('data')}",
         resp,
-        required=False,
     )
     for method in ("PUT", "GET"):
         resp = (
@@ -292,7 +287,6 @@ def _ac08_edges(r: "Runner", iid: str, clock: str) -> None:
             f"{method} an invalid stage → 400 (P5-Q5)",
             resp,
             400,
-            required=False,
         )
     r.set_clock(clock)
 
@@ -413,12 +407,11 @@ def ac09(r: "Runner") -> None:
     r.record(
         "ac09.actions",
         "AC-09",
-        "Action names follow the proposed vocabulary (P5-Q7)",
+        "Action names follow the agreed vocabulary (P5-Q7)",
         actions == list(AC09_ACTIONS),
         f"{list(AC09_ACTIONS)}",
         f"{actions}",
         g,
-        required=False,
     )
     types = [e.get("entity_type") for e in dicts]
     r.record(
@@ -429,7 +422,6 @@ def ac09(r: "Runner") -> None:
         f"{list(AC09_ENTITY_TYPES)}",
         f"{types}",
         g,
-        required=False,
     )
 
     refused = []

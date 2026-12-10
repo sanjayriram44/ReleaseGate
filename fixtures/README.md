@@ -120,13 +120,14 @@ outside the contract.
 
 | File | Contents |
 |---|---|
-| `report_cases.json` | `stage_fields` (which fields each stage has, required and optional), two mandatory incidents with report data for all three stages and the expected `missing_fields`, and informational edge cases |
+| `report_cases.json` | `stage_fields` (which fields each stage has, required and optional), two mandatory incidents with report data for all three stages and the expected `missing_fields`, and edge cases |
 
 Both AC-08 incidents supply every optional field, so their expected `missing_fields` (none for
 the complete case; `exploit_nature` and `user_mitigations` for the incomplete case's
 notification) hold however P5-Q1 settles required versus optional, as long as the stage-to-field
-mapping stays. The edge cases depend on P5-Q1, Q2, Q4 and Q5 and stay informational until those
-are answered. All report text is synthetic.
+mapping stays. The edge cases depend on P5-Q1, Q2, Q4 and Q5. They were informational
+(`"required": false`) until Team 2 agreed to those answers on 2026-11-22, and are required since
+Phase 6; `depends_on` still names the answer each rests on. All report text is synthetic.
 
 **Who reads it.** `stage_fields` is the shared stage-field table (CLAUDE.md §7 rule 2): the tester
 (`tester/phase5.py`) and the acceptance tests read it, and `tests/unit/test_reports.py` fails if

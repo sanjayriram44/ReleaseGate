@@ -31,7 +31,9 @@ def test_our_system_passes_every_check(tmp_path: Path) -> None:
     assert report.error is None
     assert failed(report) == []
     assert report.result == "pass"
-    assert report.summary["informational_failed"] == 0
+    # Every pod decision the tester checks is agreed (docs/decisions.md), so none is informational.
+    assert [c.id for c in report.checks if not c.required] == []
+    assert report.summary["informational_passed"] + report.summary["informational_failed"] == 0
     acs = {c.ac for c in report.checks}
     assert {"AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "contract"} <= acs
     assert report.summary["required_passed"] >= 50

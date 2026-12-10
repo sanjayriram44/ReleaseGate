@@ -69,10 +69,11 @@ curl -X POST http://<tester-host>:8081/api/v1/runs \
   (the last 50 runs are kept in memory).
 - **A run calls the target's `POST /api/v1/test/reset` at the start and the end, so it wipes the
   target's data.** The target needs its test endpoints enabled.
-- *Required* checks come from the shared contract and AC-01..AC-09 and decide pass/fail.
-  *Informational* checks cover pod decisions that weren't agreed when the check was written
-  (`docs/decisions.md`; for Phase 5, every check that rests on an answer in
-  `docs/pod-questions-phase5.md`, which Team 2 has since agreed) and never fail a run.
+- Every check is *required*: the shared contract, AC-01..AC-09 and the pod's agreed decisions
+  (`docs/decisions.md`) decide pass/fail. The 22 checks of pod decisions were *informational*
+  (reported, never failing a run) until Team 2 agreed to them (Phase 3; Phase 4 on 2026-11-01;
+  Phase 5 on 2026-11-22), and are required since Phase 6. The tester still supports
+  informational checks for a future proposal that isn't agreed yet.
 - Error messages for rejected input appear in the report for the human inspection AC-03 asks for.
 
 ### AC-10 across teams (two steps)
@@ -190,12 +191,11 @@ replacing the release's previous components and writing its audit entry in one t
   see `spikes/dependency_track/`.
 - **Draft CVE ground truth.** `fixtures/ground_truth.json` (AC-04) hasn't been verified by the
   two teams' checkers yet, so AC-04 passing shows agreement with the draft only.
-- **Phase 5 pod answers are agreed, but not every check reflects that yet.** Team 2 agreed to
-  every Phase 5 answer (`docs/decisions.md`): the stage-field table, the PUT's response body, the
-  GET's 400 for an invalid stage, the audit action names, the AC-10 procedure and the P5-Q9 input
-  rules. They apply the contract change (`0b3432d`) to their copy. The tester checks that rest on
-  these answers are still informational, and Team 2's fixture checkers, final URL and run window
-  are still to come.
+- **Phase 5 pod answers are agreed.** Team 2 agreed to every Phase 5 answer
+  (`docs/decisions.md`): the stage-field table, the PUT's response body, the GET's 400 for an
+  invalid stage, the audit action names, the AC-10 procedure and the P5-Q9 input rules. They apply
+  the contract change (`0b3432d`) to their copy. The tester checks that rest on these answers are
+  required since Phase 6; Team 2's fixture sign-offs are still to come.
 - **Draft report ground truth.** `fixtures/report_cases.json` (AC-08) was drafted by Claude from
   CRA Art. 14(2) and hasn't been verified by a checker per team, so AC-08 passing shows agreement
   with the draft only.

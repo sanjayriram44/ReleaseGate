@@ -1,8 +1,8 @@
 """Phase 4 checks: incidents and deadlines (AC-06, AC-07) and the CVE query (AC-04, AC-05).
 
-Required checks follow the shared contract and the AC text. Checks of the pod's Phase 4 answers
-(docs/decisions.md, Q1-Q6; agreed with Team 2 on 2026-11-01) are informational, like the
-Phase 3 decision checks, so they never fail another team's run. AC-04's expected results come
+Required checks follow the shared contract, the AC text and the pod's Phase 4 answers
+(docs/decisions.md, Q1-Q6; agreed with Team 2 on 2026-11-01; required since Phase 6, when the
+informational checks were retired). AC-04's expected results come
 from fixtures/ground_truth.json, a DRAFT until one reviewer per team verifies it (decision Q7).
 """
 
@@ -141,13 +141,12 @@ def ac06_ac07(r: "Runner") -> None:
     statuses = {s: _deadline(vol, s).get("status") for s in ("early_warning", "final_report")}
     r.record(
         "info.voluntary_not_applicable",
-        "provisional",
+        "decision",
         "Voluntary incident: every deadline not_applicable (decision Q2)",
         set(statuses.values()) == {"not_applicable"},
         "not_applicable",
         str(statuses),
         resp,
-        required=False,
     )
 
     before = _audit_count(r)
@@ -167,12 +166,11 @@ def ac06_ac07(r: "Runner") -> None:
     after = _audit_count(r)
     r.record(
         "info.rejected_not_stored",
-        "provisional",
+        "decision",
         "Rejected incidents stored nothing (audit log unchanged)",
         before is not None and before == after,
         f"{before} audit events",
         f"{after} audit events",
-        required=False,
     )
     _ac07(r)
 
@@ -238,13 +236,12 @@ def _ac07(r: "Runner") -> None:
     status = _deadline(_json(g), "vulnerability_notification").get("status")
     r.record(
         "info.pending_at_deadline",
-        "provisional",
+        "decision",
         "Notification still pending exactly at +72 h (decision Q2)",
         status == "pending",
         "pending",
         str(status),
         g,
-        required=False,
     )
     r.set_clock(_at(AWARE, hours=72, seconds=1))
     g = r.call("GET", f"/api/v1/incidents/{iid}")
@@ -285,25 +282,23 @@ def _ac07(r: "Runner") -> None:
     s = submit("early_warning", ew)
     r.record(
         "info.duplicate_submission",
-        "provisional",
+        "decision",
         "Second early warning → 409 (decision Q2, contract addition)",
         s.status_code == 409,
         "409",
         str(s.status_code),
         s,
-        required=False,
     )
     s = submit("vulnerability_notification", _at(AWARE, hours=73))
     r.record(
         "info.late_submission_overdue",
-        "provisional",
+        "decision",
         "Late notification stays overdue with submitted_at set (decision Q2)",
         _deadline(_json(s), "vulnerability_notification").get("status") == "overdue"
         and _deadline(_json(s), "vulnerability_notification").get("submitted_at") is not None,
         "201, overdue, submitted_at set",
         f"{s.status_code}, {_deadline(_json(s), 'vulnerability_notification')}",
         s,
-        required=False,
     )
 
 
@@ -416,13 +411,12 @@ def ac04_ac05(r: "Runner") -> None:
     resp, _ = _query(r, "CVE-26-1")
     r.record(
         "info.malformed_cve",
-        "provisional",
+        "decision",
         "Malformed CVE ID → 400 (decision Q4, contract addition)",
         resp.status_code == 400,
         "400",
         str(resp.status_code),
         resp,
-        required=False,
     )
 
     case = fx.truth["unreachable"]

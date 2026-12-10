@@ -63,8 +63,22 @@ def test_our_system_passes_every_phase5_check(tmp_path: Path) -> None:
         "ac09.immutable",
     ):
         assert checks[cid].required, cid
-    for cid in ("ac08.put_body", "ac08.invalid_stage.get", "ac09.actions"):
-        assert not any(k.endswith(cid.split(".", 1)[1]) and v.required for k, v in checks.items())
+    # Team 2 agreed to every Phase 5 answer (docs/decisions.md, 2026-11-22), so the checks that
+    # rest on them count toward the result too.
+    for cid in (
+        "ac08.complete.put_body",
+        "ac08.incomplete.put_body",
+        "ac08.nothing_stored.early_warning",
+        "ac08.read_only",
+        "ac08.blank_string_is_missing",
+        "ac08.empty_member_states_is_missing",
+        "ac08.field_from_another_stage",
+        "ac08.invalid_stage.put",
+        "ac08.invalid_stage.get",
+        "ac09.actions",
+        "ac09.entity_types",
+    ):
+        assert checks[cid].required, cid
     assert len([c for c in checks.values() if c.ac == "AC-08" and c.required]) >= 25
     assert set(report.operations) >= {
         "PUT /api/v1/incidents/{incidentId}/report-data/{stage}",
@@ -104,7 +118,7 @@ def test_audit_timestamps_off_the_clock_fail_ac09(tmp_path: Path) -> None:
     assert "ac09.timestamps" in failed(report, required=True)
 
 
-def test_other_action_names_are_only_informational(tmp_path: Path) -> None:
+def test_other_action_names_fail_ac09(tmp_path: Path) -> None:
     def rename(request: httpx.Request, body: Any) -> Any:
         if request.url.path == "/api/v1/audit-logs":
             for e in body.get("events", []):
@@ -112,10 +126,15 @@ def test_other_action_names_are_only_informational(tmp_path: Path) -> None:
         return body
 
     report = run(faulty(tmp_path, rename), FIXTURES, "http://faulty")
-    assert "ac09.actions" in failed(report, required=False)
-    assert not {c for c in failed(report, required=True) if c.startswith("ac09")}
+    assert "ac09.actions" in failed(report, required=True)
+    assert report.result == "fail"
 
 
 def test_report_fixture_is_loaded_for_the_tester() -> None:
     raw = json.loads(Path("fixtures/report_cases.json").read_text())
     assert FIXTURES.reports == raw
+
+
+def test_every_report_edge_case_is_required() -> None:
+    """P5-Q1..Q5 are agreed, so no edge case in the fixture is informational any more."""
+    assert all(case["required"] is True for case in FIXTURES.reports["edge_cases"])

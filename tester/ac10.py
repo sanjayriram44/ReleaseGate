@@ -1,7 +1,7 @@
 """AC-10 (REQ-01, 02, 05, 06, 08): state survives a process restart, with 0 s timestamp drift.
 
 A tester can't restart another team's server over HTTP, so AC-10 runs in two steps (P5-Q8,
-proposed; docs/decisions.md):
+agreed; docs/decisions.md):
 
     python -m tester.ac10 snapshot <base_url> <state.json>   # resets the target, seeds, saves
     # ... the system's owner restarts the service ...
