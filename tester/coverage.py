@@ -8,7 +8,7 @@ nonnegative integer counts; an unavailable measure has null counts and says why.
 - system: the pod's acceptance criteria AC-01..AC-10 (Phase 2 report, Section 4.1) the suite
   evaluated. AC-10 needs a restart, so a single run can't evaluate it; tester/ac10.py runs it in
   two steps.
-- model: our Phase 5 design requirements the suite evaluated (tester/model.py).
+- model: our Phase 6 design requirements the suite evaluated (tester/model.py).
 """
 
 import re

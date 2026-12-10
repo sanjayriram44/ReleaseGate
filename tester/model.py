@@ -1,5 +1,6 @@
-"""Model coverage (spec v2): our Phase 5 design requirements and the tester checks that evaluate
-them. Reported only when the tester tests our own system.
+"""Model coverage (spec v2): our Phase 6 design requirements and the tester checks that evaluate
+them. Reported only when the tester tests our own system. Phase 6 added no requirement to the
+Phase 5 list (docs/design-requirements.md says why), so the 14 are the same.
 
 docs/design-requirements.md is the human-readable copy of this table, and
 tests/unit/test_model_coverage.py keeps the two in step. A requirement counts as covered once at
@@ -15,7 +16,7 @@ from tester.coverage import entry
 if TYPE_CHECKING:
     from tester.checks import Report
 
-DESIGN_VERSION = "Phase 5 design, docs/design-requirements.md (2026-11-22)"
+DESIGN_VERSION = "Phase 6 design, docs/design-requirements.md (2026-12-10)"
 MAPPING_URL = "https://github.com/sanjayriram44/ReleaseGate/blob/main/docs/design-requirements.md"
 
 # (id, requirement, check-id prefixes that evaluate it)

@@ -1,7 +1,15 @@
-# Phase 5 design requirements and the tests that check them
+# Phase 6 design requirements and the tests that check them
 
-**Status: DRAFT (2026-11-22), for the team to review.** Drawn by Claude from the Phase 5 models
-(architecture, behavior and information schema, Q5.1) and `docs/decisions.md`.
+**Status: DRAFT (2026-11-22; carried into Phase 6 on 2026-12-10), for the team to review.** Drawn
+by Claude from the Phase 5 models (architecture, behavior and information schema, Q5.1) and
+`docs/decisions.md`.
+
+**Phase 6 changes: none to this list.** Phase 6 changed one behavior: an SBOM upload with no
+`Content-Type` is 400 (issue 3b, P5-Q9). That is an input rule inside the SBOM upload, not a new
+model element, so it adds no requirement. The tester doesn't check media types (the acceptance
+tests do, in `tests/acceptance/test_sbom_media_type.py`), so DR-04 doesn't claim that rule. If the
+team's Phase 6 design adds or changes requirements, change this table and `tester/model.py`
+together.
 
 This is the mapping the course's spec v2 asks for in the tester's **model coverage**
 (`coverage.model`). The tester reports it only when it tests our own system.

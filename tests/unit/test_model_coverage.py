@@ -39,6 +39,17 @@ def test_every_mapped_check_exists_and_a_run_covers_all_but_the_restart(tmp_path
     assert (m["covered"], m["total"]) == (13, 14) and "DR-01..DR-14" in m["basis"]
 
 
+def test_the_basis_names_this_milestones_design_version() -> None:
+    """Spec v2: total is the design requirements listed for this milestone (Phase 6), and the
+    basis names the design version and links to the mapping."""
+    from tester.model import DESIGN_VERSION, MAPPING_URL
+
+    assert DESIGN_VERSION.startswith("Phase 6 design")
+    first = DOC.read_text(encoding="utf-8").splitlines()[0]
+    assert first == "# Phase 6 design requirements and the tests that check them"
+    assert MAPPING_URL.endswith("docs/design-requirements.md")
+
+
 def test_prefix_and_exact_matching() -> None:
     assert evaluated("ac01.past", ("ac01.",))
     assert evaluated("contract.unknown_release", ("contract.unknown_release",))
