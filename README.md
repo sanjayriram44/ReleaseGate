@@ -177,8 +177,8 @@ refuses unless test endpoints are enabled. `docs/audit-immutability.md` is the A
 code-inspection evidence, with the write-route inventory and the test behind each claim.
 
 **SBOM upload** (`PUT /api/v1/releases/{releaseId}/sbom`): unknown release → 404; a Content-Type
-other than `application/json` or `application/vnd.cyclonedx+json`, or none at all → 400 (P5-Q9;
-see Known limitations for the live server); body not JSON → 400; missing `bomFormat`/`specVersion`, a specVersion other than 1.4–1.6, a schema violation
+other than `application/json` or `application/vnd.cyclonedx+json`, or none at all → 400 (P5-Q9);
+body not JSON → 400; missing `bomFormat`/`specVersion`, a specVersion other than 1.4–1.6, a schema violation
 or a component without a version → 400 naming the problem. Only a fully valid SBOM is stored,
 replacing the release's previous components and writing its audit entry in one transaction.
 
@@ -196,9 +196,6 @@ replacing the release's previous components and writing its audit entry in one t
   rules. They apply the contract change (`0b3432d`) to their copy. The tester checks that rest on
   these answers are still informational, and Team 2's fixture checkers, final URL and run window
   are still to come.
-- **The live server still accepts an SBOM upload with no `Content-Type` until the next deploy.**
-  `main` rejects it with 400, as agreed with Team 2 (P5-Q9, issue 3b); the live server runs
-  `2106a76`, which predates the change.
 - **Draft report ground truth.** `fixtures/report_cases.json` (AC-08) was drafted by Claude from
   CRA Art. 14(2) and hasn't been verified by a checker per team, so AC-08 passing shows agreement
   with the draft only.
