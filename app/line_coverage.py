@@ -17,6 +17,8 @@ Measured code (the total): the executable lines in function bodies in app/, exce
   handlers nested in them are measured. tests/unit/test_line_coverage.py checks that none of them
   runs in a session;
 - each function's def line, which runs in the enclosing scope at import, not in the function.
+- annotations, which Python 3.14 compiles into hidden __annotate__ functions (PEP 649) that run
+  only when FastAPI and pydantic read the types at startup.
 Module-level and class-body lines also run only at import, so they aren't measured either.
 """
 
@@ -82,6 +84,12 @@ def _code_objects(code: types.CodeType) -> list[types.CodeType]:
     return out
 
 
+def _is_function_body(code: types.CodeType) -> bool:
+    # Python 3.14 (PEP 649) compiles annotations into hidden __annotate__ functions, which run
+    # only when something reads the types (FastAPI and pydantic, at startup).
+    return bool(code.co_flags & CO_NEWLOCALS) and code.co_name != "__annotate__"
+
+
 def function_code_objects() -> list[tuple[str, types.CodeType]]:
     """(path relative to app/, code object) for every function body in the measured files."""
     out: list[tuple[str, types.CodeType]] = []
@@ -90,7 +98,7 @@ def function_code_objects() -> list[tuple[str, types.CodeType]]:
         if rel in EXCLUDED_FILES:
             continue
         module = compile(path.read_text(encoding="utf-8"), str(path), "exec")
-        out += [(rel, c) for c in _code_objects(module) if c.co_flags & CO_NEWLOCALS]
+        out += [(rel, c) for c in _code_objects(module) if _is_function_body(c)]
     return out
 
 

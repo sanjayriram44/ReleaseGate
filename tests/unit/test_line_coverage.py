@@ -47,6 +47,20 @@ def test_measured_code_is_the_request_handling_function_bodies() -> None:
     assert line_coverage.total_lines() == sum(len(v) for v in measured.values()) > 500
 
 
+def test_annotations_are_not_measured() -> None:
+    # Python 3.14 (PEP 649) compiles annotations into hidden __annotate__ functions; they run when
+    # FastAPI and pydantic read the types at startup, never for a request. CI runs 3.14.
+    assert all(c.co_name != "__annotate__" for _, c in line_coverage.function_code_objects())
+    measured = line_coverage.measured_lines()
+    for rel, text in (
+        ("config.py", 'db_path: str = "./data/releasegate.db"'),  # a class-body annotation
+        ("routers/sbom.py", ") -> SbomStored:"),  # a return annotation
+    ):
+        source = (line_coverage.APP_ROOT / rel).read_text(encoding="utf-8").splitlines()
+        line = 1 + [s.strip() for s in source].index(text)
+        assert line not in measured.get(rel, set()), (rel, text)
+
+
 def test_every_startup_only_function_exists_and_is_excluded() -> None:
     code_objects = line_coverage.function_code_objects()
     measured = line_coverage.measured_lines()
