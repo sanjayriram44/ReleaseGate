@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 from fastapi.testclient import TestClient
 
+from app import line_coverage
 from app.config import Settings
 from app.main import create_app as create_system
 from tester.coverage import ACCEPTANCE_CRITERIA, OPERATIONS, is_entry
@@ -135,8 +136,8 @@ def test_system_report_gives_code_coverage_for_a_prepared_session(tmp_path: Path
     body = c.get("/test/report", params={"session_id": "s1"}).json()
     assert set(body) == {"session_id", "coverage"} and body["session_id"] == "s1"
     code = body["coverage"]["code"]
-    assert is_entry(code) and code["covered"] is None and code["total"] is None
-    assert "app/" in code["basis"]
+    assert is_entry(code) and isinstance(code["covered"], int) and code["total"] > 0
+    assert "app/" in code["basis"] and "since" in code["basis"]
 
 
 def test_harness_absent_unless_test_endpoints_enabled(tmp_path: Path) -> None:
@@ -211,7 +212,9 @@ def test_tester_run_returns_the_suite_report_for_our_own_system(tmp_path: Path) 
     cov = report["coverage"]
     assert set(cov) == {"code", "component", "system", "model"}  # model: our own system
     assert all(is_entry(e) for e in cov.values())
-    assert cov["code"]["covered"] is None  # copied from the system's GET /test/report
+    # Copied from the system's GET /test/report: lines of app/ this session's requests ran.
+    assert cov["code"]["total"] == line_coverage.total_lines()
+    assert cov["code"]["covered"] / cov["code"]["total"] >= 0.8
     assert (cov["component"]["covered"], cov["component"]["total"]) == (14, len(OPERATIONS))
     assert (cov["system"]["covered"], cov["system"]["total"]) == (9, len(ACCEPTANCE_CRITERIA))
     assert (cov["model"]["covered"], cov["model"]["total"]) == (13, len(DESIGN_REQUIREMENTS))

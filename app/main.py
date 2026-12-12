@@ -7,6 +7,7 @@ from app.config import Settings
 from app.db import Database
 from app.errors import install_error_handlers
 from app.harness import build_router as build_harness_router
+from app.line_coverage import HarnessNotMeasured
 from app.request_log import RequestLog, configure_logging
 from app.routers import (
     audit,
@@ -77,4 +78,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.enable_test_endpoints:
         app.include_router(test_support.router)
         app.include_router(build_harness_router(app))
+        app.add_middleware(HarnessNotMeasured)  # /test requests don't count as code coverage
     return app

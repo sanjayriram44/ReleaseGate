@@ -21,8 +21,8 @@ requires.
 > times include target preparation, project calls and coverage retrieval. A tester run resets the
 > target's data at its start and end; one run per target at a time (a concurrent run against the
 > same target gets 409). System setup resets all data and the test clock; the optional `setup.now`
-> (RFC 3339) sets the clock. Our system's `/test/report` gives code coverage as null (no runtime
-> instrumentation on the deployed service). AC-10 needs a restart, so it runs outside a single
+> (RFC 3339) sets the clock. Our system's `/test/report` gives the lines of `app/` the session's project
+> requests ran since its setup (runtime measurement; reading the report doesn't change it). AC-10 needs a restart, so it runs outside a single
 > session (README, "AC-10 across teams").
 
 ## How the limits were chosen
