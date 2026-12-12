@@ -17,7 +17,7 @@ requires.
 
 ## Access / run notes (paste as is)
 
-> No authentication. Maximum times: tester setup 60 s, tester run 180 s, system setup 30 s. Tester
+> No authentication. Maximum times: tester setup 150 s, tester run 300 s, system setup 30 s. Tester
 > times include target preparation, project calls and coverage retrieval. A tester run resets the
 > target's data at its start and end; one run per target at a time (a concurrent run against the
 > same target gets 409). System setup resets all data and the test clock; the optional `setup.now`
@@ -30,10 +30,13 @@ requires.
 | Call | What it does | Measured | Bound in the code | Limit |
 |---|---|---|---|---|
 | System setup | Reset all data and the clock; set `setup.now` if given | 0.08 s in-process; about 0.05 s round trip to the VM | none needed | 30 s |
-| Tester setup | The target's `POST /test/setup`, then one `GET /test` (model coverage only for our own system) | one round trip each | each call times out after 15 s, so about 30 s at worst when the target answers | 60 s |
-| Tester run | 114 planned tests, 148 HTTP calls, then the target's `GET /test/report` | 2.2 s in-process; 7 s for both live runs on our VM together (2026-11-18); 13 s against Team 2's Cloud Run (2026-12-06) | each call times out after 15 s; the suite stops at the first call that gets no answer, and the tests it didn't reach are reported (`error`, then `skip`) | 180 s |
+| Tester setup | The target's `POST /test/setup`, then one `GET /test` (model coverage only for our own system) | one round trip each; 16.2 s when Team 2's Cloud Run service was waking from idle (2026-12-11) | each call times out after 60 s, so about 120 s at worst when the target answers | 150 s |
+| Tester run | 114 planned tests, 148 HTTP calls, then the target's `GET /test/report` | 2.2 s in-process; 7 s for both live runs on our VM together (2026-11-18); 13 s against Team 2's Cloud Run (2026-12-06) | each call times out after 60 s; the suite stops at the first call that gets no answer, and the tests it didn't reach are reported (`error`, then `skip`) | 300 s |
 
-The run limit is about 14 times the slowest run so far. A target that averages more than about
-1.2 s per call would exceed it; the setup limit leaves room for a cold start on Cloud Run. Change
+The per-call timeout was 15 s until 2026-12-11. Team 2's service took 16.2 s to answer its first
+request after idling, so tester setup against it failed with a communication error (the Phase 5
+autograder's Q4, 0/8); it is now 60 s (`tester/main.py`, `tests/tester/test_target_timeout.py`).
+The run limit is about 23 times the slowest run so far; a target that averages more than about
+2 s per call would exceed it. Change
 the limits here and in the spreadsheet together, and recheck them against the run times in each
 new live or cross-team report (`started_at` and `finished_at` in the suite report).

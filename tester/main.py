@@ -42,7 +42,10 @@ TARGET_KEYS = (
 ClientFactory = Callable[[str], httpx.Client]
 HostCheck = Callable[[str], None]
 MAX_RUNS_KEPT = 50
-TIMEOUT_S = 15.0
+# Per call to the target. A Cloud Run service waking from idle took 15.8 s and 16.2 s to answer
+# (Team 2, 2026-12-10/11); the old 15 s limit failed tester setup against it (Phase 5 autograder
+# Q4, 0/8). The suite still stops at the first call that gets no answer in this time.
+TIMEOUT_S = 60.0
 PAGE = (Path(__file__).parent / "page.html").read_text()
 
 
