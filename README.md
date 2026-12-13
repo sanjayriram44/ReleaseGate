@@ -209,9 +209,9 @@ replacing the release's previous components and writing its audit entry in one t
 - **No alerts and no submission.** There are no push alerts (overdue status is visible on every
   `GET /api/v1/incidents/{incidentId}`), and reports are prepared for a person to submit; nothing
   is sent to ENISA or a CSIRT. Reports are JSON only.
-- **Human review.** The deadline logic, the report logic (`app/services/reports.py`) and the
-  audit-immutability evidence were reviewed by the team (2026-12-12); the timestamp formatter
-  (`2591c73`) is still marked `needs-human-review`.
+- **Human review.** The deadline logic, the timestamp formatter (`2591c73`), the report logic
+  (`app/services/reports.py`) and the audit-immutability evidence were reviewed by the team
+  (2026-12-12 and 2026-12-13).
 - **Audit immutability has limits.** On the evaluation deployment the test reset clears the audit
   log (by design, for the testers), and anyone with write access to the SQLite file can drop the
   triggers; backups are the mitigation (`docs/audit-immutability.md`).
