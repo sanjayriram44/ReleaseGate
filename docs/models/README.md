@@ -17,8 +17,16 @@ labels). To change a diagram, change it here and export it again.
 | 3 | Component dependencies | Module and library dependencies | imports in `app/`, `pyproject.toml`, `uv.lock` |
 | 4 | Information model | Data (entity–relationship) | `app/db.py` schema and triggers; `docs/openapi.yaml` schemas |
 | 5 | SBOM upload | Behavior (activity) | `app/routers/sbom.py`, `app/services/sbom_validation.py`, `app/services/sbom.py` |
-| 6 | Deadline status | Behavior (state machine) | `app/services/deadlines.py` |
-| 7 | Incident and report workflow | Behavior (sequence) | `app/routers/incidents.py`, `app/routers/reports.py`, `app/services/reports.py` |
+| 6 | CVE query | Behavior (activity) | `app/routers/vulnerabilities.py`, `app/services/matching.py` |
+| 7 | Deadline status | Behavior (state machine) | `app/services/deadlines.py`, `app/services/incidents.py` |
+| 8 | Report data and generation | Behavior (activity) | `app/routers/reports.py`, `app/services/reports.py` |
+| 9 | Incident and report workflow | Behavior (sequence) | `app/routers/incidents.py`, `app/routers/reports.py` |
+
+**Previous version:** the Phase 5 figures, as delivered in Phase 5, are in `phase5/`
+(architecture §7.1, information schema §3.2, behavior model §3.2). These Phase 6 models carry
+the same content, checked again against the code, with the Phase 6 changes: a missing
+`Content-Type` on an SBOM upload is 400; the stage field lists are agreed (contract 1.1.0); the
+system's `/test/report` measures code coverage per session; an uptime check watches `/health`.
 
 The interface model is the contract itself, `docs/openapi.yaml` (20 operations), with the pod's
 decisions in `docs/decisions.md`.
@@ -41,7 +49,7 @@ flowchart LR
       R2["vulnerabilities.py"]
       R3["incidents.py<br/>reports.py"]
       R4["audit.py<br/>health.py"]
-      R5["test_support.py, harness.py (/test)<br/>mounted only when<br/>test endpoints are enabled"]
+      R5["test_support.py, harness.py (/test),<br/>line_coverage.py (per-session code coverage)<br/>mounted only when test endpoints are enabled"]
     end
     subgraph Services["Services (app/services/)"]
       S1["releases, sbom,<br/>sbom_validation"]
@@ -74,7 +82,9 @@ flowchart LR
   SUITE -- "HTTP: any system URL<br/>(ours or Team 2's)" --> MW
 ```
 
-There is no timer service, no alerting and no outbound call: deadlines and reports are computed
+Outside the system, handled by a person and never by ReleaseGate: compliance staff submit each
+generated report to ENISA or the CSIRT by hand, and give SBOM data to the market surveillance
+authority and to importers when asked. There is no timer service, no alerting and no outbound call: deadlines and reports are computed
 when they are read, from stored timestamps and the clock. The vulnerability source is the
 fixture records loaded through `PUT /api/v1/test/vulnerability-source`.
 
@@ -274,24 +284,44 @@ Actions: `RELEASE_REGISTERED`, `SBOM_STORED`, `SBOM_REPLACED` (entity `release`)
 ```mermaid
 flowchart TD
   A["PUT .../sbom"] --> U{"X-User-Id present?"}
-  U -- no --> E0["400 INVALID_REQUEST"]
+  U -- no --> E0["400 INVALID_REQUEST<br/>missing X-User-Id"]
   U -- yes --> R{"release exists?"}
   R -- no --> E1["404 RELEASE_NOT_FOUND"]
   R -- yes --> M{"Content-Type is application/json<br/>or application/vnd.cyclonedx+json?"}
   M -- "no, or missing" --> E2["400 INVALID_REQUEST:<br/>Content-Type must be application/json"]
   M -- yes --> J{"UTF-8 JSON object?"}
   J -- no --> E3["400 INVALID_JSON"]
-  J -- yes --> S{"valid CycloneDX 1.4-1.6,<br/>nesting within the limit?"}
-  S -- no --> E4["400 INVALID_SBOM with the reason"]
-  S -- yes --> F["flatten nested components"]
+  J -- yes --> S{"valid CycloneDX 1.4-1.6 schema,<br/>no repeated entries,<br/>nesting within the limit?"}
+  S -- no --> E4["400 INVALID_SBOM with the reason<br/>(the field, or which entries repeat)"]
+  S -- yes --> V{"every component,<br/>at any depth, has a version?"}
+  V -- no --> E5["400 INVALID_SBOM naming the path,<br/>e.g. components[3].components[0]"]
+  V -- yes --> F["flatten nested components"]
   F --> T["one transaction: replace the release's components,<br/>set sbom_stored_at, audit SBOM_STORED or SBOM_REPLACED"]
   T --> OK["200 with the component count"]
-  E0 & E1 & E2 & E3 & E4 --> N["nothing stored, no audit entry"]
+  E0 & E1 & E2 & E3 & E4 & E5 --> N["nothing stored, no audit entry"]
 ```
 
-## 6. Behavior: deadline status (computed on read)
+## 6. Behavior: CVE query (`GET /api/v1/vulnerabilities/{cveId}/affected-releases`)
 
-<!-- export: 06-deadline-status -->
+<!-- export: 06-cve-query -->
+```mermaid
+flowchart TD
+  A["GET .../affected-releases"] --> F{"CVE ID matches<br/>^CVE-[0-9]{4}-[0-9]+$ ?"}
+  F -- no --> E1["400 INVALID_REQUEST"]
+  F -- yes --> R{"vulnerability source<br/>reachable?"}
+  R -- no --> E2["503 VULNERABILITY_SOURCE_UNREACHABLE"]
+  R -- yes --> K{"CVE known<br/>to the source?"}
+  K -- no --> E3["404 CVE_UNKNOWN"]
+  K -- yes --> M["match: component purl = affected purl,<br/>qualifiers and subpath removed;<br/>a component without a purl never matches"]
+  M --> G["group matched releases by support status<br/>at the clock's current time"]
+  G --> OK["200 { supported, unsupported }<br/>empty arrays = known CVE, no match"]
+```
+
+A failure is never an empty result. The query is read-only: no write, no audit entry.
+
+## 7. Behavior: deadline status (computed on read)
+
+<!-- export: 07-deadline-status -->
 ```mermaid
 stateDiagram-v2
   [*] --> not_applicable : voluntary incident, or final report<br/>with no fix_available_at
@@ -312,9 +342,46 @@ stateDiagram-v2
 lose or change a deadline. `met` and an `overdue` with a submission are final; an `overdue` with
 no submission becomes nothing else until a submission is recorded (it then stays `overdue`).
 
-## 7. Behavior: incident and report workflow
+Error exits: a second submission for a stage is 409 `SUBMISSION_EXISTS`; a submission for a
+`not_applicable` stage is 400; `submitted_at` or `fix_available_at` earlier than `awareness_at`
+is 400; an unknown incident is 404.
 
-<!-- export: 07-incident-report-sequence -->
+## 8. Behavior: report data and generation
+
+<!-- export: 08-report-data -->
+```mermaid
+flowchart TD
+  P["PUT /incidents/{id}/report-data/{stage}"] --> PU{"X-User-Id present?"}
+  PU -- no --> PE0["400 INVALID_REQUEST"]
+  PU -- yes --> PI{"incident exists?"}
+  PI -- no --> PE1["404 INCIDENT_NOT_FOUND"]
+  PI -- yes --> PS{"stage is early_warning,<br/>vulnerability_notification<br/>or final_report?"}
+  PS -- no --> PE2["400 unknown stage"]
+  PS -- yes --> PC{"JSON Content-Type<br/>and a JSON object?"}
+  PC -- no --> PE3["400 INVALID_REQUEST"]
+  PC -- yes --> PF{"every field belongs to this stage<br/>and has the right type?"}
+  PF -- no --> PE4["400 naming the field"]
+  PF -- yes --> PT["one transaction: replace the stage's data<br/>(stored exactly as sent) + audit REPORT_DATA_STORED"]
+  PT --> POK["200 with the generated report"]
+
+  G["GET /incidents/{id}/reports/{stage}"] --> GI{"incident exists?"}
+  GI -- no --> GE1["404 INCIDENT_NOT_FOUND"]
+  GI -- yes --> GS{"stage valid?"}
+  GS -- no --> GE2["400 unknown stage"]
+  GS -- yes --> GB["build on read: data = the stage's supplied fields;<br/>missing_fields = required fields absent, null,<br/>blank or an empty array; generated_at = clock now"]
+  GB --> GOK["200, nothing stored, nothing audited"]
+```
+
+Fields per stage come from one table (`app/services/reports.py` `STAGE_FIELDS`, CRA Art. 14(2),
+agreed with Team 2; `ReportData` `x-fields-by-stage` in contract 1.1.0): early warning
+`member_states`; vulnerability notification `product_information`, `exploit_nature`,
+`vulnerability_nature`, `corrective_measures_taken`, `user_mitigations` (optional
+`sensitivity`); final report `vulnerability_description`, `severity`, `impact`,
+`corrective_measure_details` (optional `malicious_actor_information`).
+
+## 9. Behavior: incident and report workflow
+
+<!-- export: 09-incident-report-sequence -->
 ```mermaid
 sequenceDiagram
   autonumber
