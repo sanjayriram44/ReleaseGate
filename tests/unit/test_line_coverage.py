@@ -163,6 +163,18 @@ def test_the_callback_records_each_app_line_and_switches_it_off() -> None:
     assert monitor.functions_run() == {("main.py", "create_app")}
 
 
+def test_the_callback_adds_each_line_to_every_open_session() -> None:
+    monitor = line_coverage.LineMonitor()
+    assert monitor.begin("a") == {} and monitor.begin("b") == {}
+    app_code = create_app.__code__
+    monitor._on_line(app_code, app_code.co_firstlineno + 1)
+    assert (
+        monitor._sessions["a"]
+        == monitor._sessions["b"]
+        == {("main.py", app_code.co_firstlineno + 1)}
+    )
+
+
 def test_lines_run_for_a_test_request_are_not_recorded_and_stay_on() -> None:
     monitor = line_coverage.LineMonitor()
     token = line_coverage._NOT_MEASURED.set(True)
