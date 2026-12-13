@@ -47,7 +47,7 @@ task gets a question, not a guess. `scripts/metrics.py` lists the blocked items 
 - [x] Structured JSON request logs (§8): one line per request, request ID echoed in `X-Request-Id`, error code/message on 4xx/5xx, uvicorn access log off — proof: `tests/unit/test_request_log.py`
 - [x] Log signals for the source and deadlines (§8): source error detail on 503 lines, overdue-deadline counts — proof: tests with the CVE query and incidents.
 - [x] Nightly SQLite backup, 7 copies (§8): `app/backup.py` (online backup API, integrity check, prune), `deploy/backup.sh` + `deploy/releasegate-backup.cron` installed by `gcp.sh update` — proof: `tests/unit/test_backup.py`; 5 backups taken during 319 concurrent writes, each consistent
-- [ ] Confirm the backup on the VM: `/etc/cron.d/releasegate-backup` installed and nightly copies written (confirmed 2026-11-18: copies on 11-16, 11-17, 11-18 at 03:30 UTC); **still open:** try the README restore steps once — proof: note in a deploy report
+- [x] Confirm the backup on the VM: `/etc/cron.d/releasegate-backup` installed and nightly copies written (confirmed 2026-11-18: copies on 11-16, 11-17, 11-18 at 03:30 UTC); **still open:** try the README restore steps once — proof: note in a deploy report — restore tried 2026-12-13: PASS (`docs/test-reports/2026-12-13-deploy-full.md`)
 - [x] `scripts/post_deploy_check.sh` (non-destructive), `deploy/gcp.sh update [ref]` from an exact commit and `rollback <tag>`, both running the checks (§16) — proof: `tests/unit/test_post_deploy_check.py`; dry run with a stub `gcloud`; run against the live URL on 2026-10-30 (all pass except the commit check: `136c05a` predates `GIT_SHA`)
 - [x] `post_deploy_check.sh --full` (destructive: tester run, smoke test, restart persistence; §16.2 items 6–8) — built in Phase 5 (see below); the live run is the Phase 5 "Final deploy, full live run" task
 - [x] Deploy Phase 4 (`68011ca`, 2026-11-01) — proof: `docs/test-reports/2026-11-01-deploy.md`
@@ -56,7 +56,7 @@ task gets a question, not a guess. `scripts/metrics.py` lists the blocked items 
 - [ ] Cross-team runs both ways in `docs/test-reports/` (G3) — proof: `YYYY-MM-DD-cross-team-<direction>.md` with `Result:`
   - [x] Team 2 → ours, 2026-11-02: 341/353 (`2026-11-02-cross-team-team2-to-ours.md`)
   - [ ] Ours → Team 2 (the 48/50 run was recorded in `86ded5e` and reverted in `07eadf7`; redone in Phase 5, below)
-- [ ] A team member reviews the deadline logic (`0f2e32e`, needs-human-review) and its tests
+- [x] A team member reviews the deadline logic (`0f2e32e`, needs-human-review) and its tests — reported done by Daksh Agarwal on 2026-12-12; reviewer names still to add
 
 ## Phase 5 goal audit (CLAUDE.md §0.1, §13 step 1)
 
@@ -82,7 +82,7 @@ task gets a question, not a guess. `scripts/metrics.py` lists the blocked items 
 ## Phase 5 features (CLAUDE.md §6)
 
 - [x] `app/services/reports.py` pure functions: `STAGE_FIELDS`, `validate_report_data()`, `missing_fields()`, `build_report()` (needs-human-review) — proof: `tests/unit/test_reports.py` written first, incl. `STAGE_FIELDS` == fixture `stage_fields`. Mapping agreed with Team 2 (P5-Q1)
-- [ ] A team member reviews the report logic (`app/services/reports.py`, needs-human-review) and its tests
+- [x] A team member reviews the report logic (`app/services/reports.py`, needs-human-review) and its tests — reported done by Daksh Agarwal on 2026-12-12; reviewer names still to add
 - [x] `report_data` table (§6.5), `Database.reset()` clears it before incidents — proof: `tests/unit/test_db.py` (one row per incident and stage, foreign key, reset, existing database)
 - [x] `PUT /api/v1/incidents/{incidentId}/report-data/{stage}` + audit `REPORT_DATA_STORED`, removed from `NOT_YET_IMPLEMENTED` — proof: `tests/acceptance/test_reports.py` (404, 400 stage/field/type/JSON/Content-Type, replace, nothing stored on error, audit details). Agreed with Team 2: P5-Q1, Q3, Q4, Q5
 - [x] `GET /api/v1/incidents/{incidentId}/reports/{stage}`, removed from `NOT_YET_IMPLEMENTED` — proof: `tests/acceptance/test_reports.py` (read-only, `generated_at` = clock, survives a restart). Agreed with Team 2: P5-Q1, Q2, Q5, Q6
@@ -130,7 +130,7 @@ Status summary with evidence: `docs/PHASE5_PROGRESS.md`.
 - [ ] Update the shared diagrams for "no push alerts" and the deadline status names (CLAUDE.md §10)
 - [ ] Name Team 6's AC-04 fixture reviewer (decision Q7) and get Team 2's reviewer to check the same values before the Phase 4 submission — Team 6: Donovan Baran checked them 2026-11-18; **still open:** Team 2's reviewer (P5-Q11)
 - [ ] Spec housekeeping list in CLAUDE.md §10 (Phase 2 grader points 5.1, 3.2, 7.1, 3.1, 2.3, 9.1, 10, and the report text fixes)
-- [ ] Uptime monitor on `/health`
+- [x] Uptime monitor on `/health` — Google Cloud uptime check `releasegate-health`, 2026-12-13 (`docs/test-reports/2026-12-13-deploy-full.md`)
 - [x] Re-seed the live demo release (ExampleGateway 1.0.0 + `fixtures/sbom_25_components.json`, CVE records, one incident) — 2026-11-01
 
 ## Phase 6
@@ -154,8 +154,8 @@ the team). Each item starts with its goal in bold; `scripts/metrics.py` counts t
 - [x] **G7** Draft the endpoint-registry row with maximum times for tester setup, tester run and system setup (spec v2, "Register your services") — proof: `docs/registry.md`, `tests/unit/test_registry_notes.py`
 - [x] **G3** Model coverage names the Phase 6 design (spec v2: the requirements listed for this milestone); Phase 6 adds none, and `docs/design-requirements.md` says why — proof: `tests/unit/test_model_coverage.py::test_the_basis_names_this_milestones_design_version`. The team's review of the list is still the G5 item below
 - [ ] **G7** Confirm the limits and the intra-pod specification link in `docs/registry.md`, then paste the row into the course's endpoint registry spreadsheet. **human task**
-- [ ] **G7** Try the README restore steps once on the VM (backups run nightly; restore never tried) — proof: a Phase 6 deploy report with a `**Restore test:** PASS` line. **Ask before touching the VM**
-- [ ] **G2** Full live run (AC-01..AC-10) on the deployed Phase 6 commit; re-seed the demo — proof: `docs/test-reports/YYYY-MM-DD-deploy-full.md` with `Result:`, `**AC-10:** PASS` and `Latency:` (G2, G9). **Resets the live system: ask first**
+- [x] **G7** Try the README restore steps once on the VM (backups run nightly; restore never tried) — proof: a Phase 6 deploy report with a `**Restore test:** PASS` line. **Ask before touching the VM** — done 2026-12-13: `**Restore test:** PASS` in `docs/test-reports/2026-12-13-deploy-full.md`
+- [x] **G2** Full live run (AC-01..AC-10) on the deployed Phase 6 commit; re-seed the demo — proof: `docs/test-reports/YYYY-MM-DD-deploy-full.md` with `Result:`, `**AC-10:** PASS` and `Latency:` (G2, G9). **Resets the live system: ask first** — done 2026-12-13 on `28c0281`: 122/122, AC-10 PASS (`docs/test-reports/2026-12-13-deploy-full.md`)
 
 ### Interoperability (G3)
 
@@ -168,10 +168,10 @@ the team). Each item starts with its goal in bold; `scripts/metrics.py` counts t
 - [ ] **G5** Team 2 checks the AC-04 fixtures (named checker: Pataraphol Keeraswangporn) — proof: name and date in `docs/decisions.md` and `fixtures/README.md`. **human task**; **blocked: Team 2's sign-off (P5-Q11)**
 - [ ] **G5** Team 6 names its AC-08 checker, who checks `fixtures/report_cases.json` — proof: name and date in `docs/decisions.md` and `fixtures/README.md`. **human task**
 - [ ] **G5** Team 2 checks `fixtures/report_cases.json` (named checker: Chris Feng) — proof: name and date in `docs/decisions.md` and `fixtures/README.md`. **human task**; **blocked: Team 2's sign-off (P5-Q11)**
-- [ ] **G5** A team member reviews the deadline logic (`0f2e32e`, needs-human-review) and its tests — proof: reviewer's name and date here. **human task**
+- [x] **G5** A team member reviews the deadline logic (`0f2e32e`, needs-human-review) and its tests — proof: reviewer's name and date here. **human task** — reported done by Daksh Agarwal on 2026-12-12; reviewer names still to add
 - [ ] **G5** A team member reviews the timestamp formatter change (`2591c73`, needs-human-review) — proof: reviewer's name and date here. **human task**
-- [ ] **G5** A team member reviews the report logic (`app/services/reports.py`, needs-human-review) and `tests/unit/test_reports.py` — proof: reviewer's name and date here. **human task**
-- [ ] **G5** A team member reviews `docs/audit-immutability.md` (AC-09 code-inspection evidence) — proof: reviewer's name and date here. **human task**
+- [x] **G5** A team member reviews the report logic (`app/services/reports.py`, needs-human-review) and `tests/unit/test_reports.py` — proof: reviewer's name and date here. **human task** — reported done by Daksh Agarwal on 2026-12-12; reviewer names still to add
+- [x] **G5** A team member reviews `docs/audit-immutability.md` (AC-09 code-inspection evidence) — proof: reviewer's name and date here. **human task** — reported done by Daksh Agarwal on 2026-12-12; reviewer names still to add
 - [ ] **G5** The team reviews the design requirements behind model coverage (`docs/design-requirements.md`, `tester/model.py`) — proof: reviewer's name and date here. **human task**
 
 ### Specification and docs current (G6; Phase 2 grading deductions)
@@ -191,7 +191,7 @@ to the shared specification (Phase 2 report and diagrams) and ticks it here.
 
 ### Operations (G7)
 
-- [ ] **G7** Uptime monitor on `/health` — proof: a Phase 6 deploy report with a `**Uptime monitor:** PASS` line naming the service. **human task** (needs an account)
+- [x] **G7** Uptime monitor on `/health` — proof: a Phase 6 deploy report with a `**Uptime monitor:** PASS` line naming the service. **human task** (needs an account) — done 2026-12-13: Google Cloud Monitoring uptime check `releasegate-health` (HTTP `GET :8080/health`, body contains `"status":"ok"`, every 5 min, default regions; within the free 1 million executions a month); `**Uptime monitor:** PASS` in `docs/test-reports/2026-12-13-deploy-full.md`. No alert email yet
 - [ ] **G7** Tag `phase6` on the deployed commit (`git tag phase6 <sha> && git push origin phase6`) — proof: `git ls-remote --tags origin`; G7 row. **human task**
 
 ### Needed from people (PHASE6_PREP §4)
