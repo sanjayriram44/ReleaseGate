@@ -2,8 +2,14 @@
 
 Counted: the measured lines of app/ that ran since the session's POST /test/setup. They are found
 at runtime with sys.monitoring (PEP 669, Python 3.12+): each line reports itself the first time it
-runs and is then switched off, so it costs one callback per session; setup clears the record and
-switches every line back on (sys.monitoring.restart_events).
+runs and is then switched off, so it costs one callback per session; setup opens a new record for
+the session and switches every line back on (sys.monitoring.restart_events).
+
+Sessions overlap: a session set up before an earlier one's suite has run must not wipe the earlier
+one's count (spec v2: coverage stays available through the suite). So the last OPEN_SESSIONS
+sessions each keep their own record, and every line that runs is added to all of them. Project
+requests carry no session id, so a session's count also includes lines run for a session set up
+after it while it was still open. An older session's count is closed and kept as it was.
 
 Lines run while serving a /test request (the harness's setup and report) are not recorded, and
 stay switched on, so reading the report doesn't change the count (spec v2) and a later project
@@ -26,6 +32,7 @@ import os
 import sys
 import threading
 import types
+from collections import OrderedDict
 from contextvars import ContextVar
 from pathlib import Path
 from typing import Any
@@ -52,9 +59,11 @@ STARTUP_ONLY = frozenset(
 BASIS = (
     "Executable source lines in the function bodies of the service code in app/ (all of app/ "
     "except the backup command, the /test harness, functions that run only at startup, and def "
-    "lines; see app/line_coverage.py) that ran for this session's project requests since its "
-    "POST /test/setup, measured at runtime with sys.monitoring."
+    "lines; see app/line_coverage.py) that ran for project requests since this session's "
+    "POST /test/setup, measured at runtime with sys.monitoring. Requests carry no session id, so "
+    "requests made for a session set up later, while this one was open, count too."
 )
+OPEN_SESSIONS = 8  # sessions whose counts still grow; older ones are closed (app/harness.py)
 _TOOL_NAME = "releasegate-coverage"
 _NOT_MEASURED: ContextVar[bool] = ContextVar("releasegate_not_measured", default=False)
 
@@ -120,7 +129,8 @@ def total_lines() -> int:
 
 
 class LineMonitor:
-    """Records which lines of app/ run, from start() on, until reset()."""
+    """Records which lines of app/ run, from start() on: since the last reset() (_hit), and for
+    each open session since its begin()."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -131,6 +141,8 @@ class LineMonitor:
         self._files: dict[str, str | None] = {}  # co_filename -> path relative to app/
         self._hit: set[tuple[str, int]] = set()
         self._functions: set[tuple[str, str]] = set()
+        self._sessions: OrderedDict[str, set[tuple[str, int]]] = OrderedDict()
+        self._open: tuple[set[tuple[str, int]], ...] = ()  # the callback's snapshot of _sessions
 
     def start(self) -> str | None:
         """Start recording (once per process). None if running, else why it can't."""
@@ -170,6 +182,8 @@ class LineMonitor:
             rel = self._files[filename] = self._relative(filename)
         if rel is not None:
             self._hit.add((rel, line))
+            for record in self._open:
+                record.add((rel, line))
             self._functions.add((rel, code.co_qualname))
         return sys.monitoring.DISABLE  # report each line once until reset()
 
@@ -181,11 +195,29 @@ class LineMonitor:
             if self._tool is not None:
                 sys.monitoring.restart_events()
 
-    def counts(self) -> tuple[int, int]:
-        """(covered, total) measured lines since the last reset()."""
-        hit = list(self._hit)
-        covered = sum(1 for rel, line in hit if line in self._measured.get(rel, ()))
-        return covered, self._total
+    def begin(self, session_id: str) -> dict[str, tuple[int, int]]:
+        """Open a record for the session and reset(). Returns the final (covered, total) of the
+        sessions this closes (beyond the last OPEN_SESSIONS)."""
+        closed: dict[str, tuple[int, int]] = {}
+        with self._lock:
+            self._sessions[session_id] = set()
+            self._sessions.move_to_end(session_id)
+            while len(self._sessions) > OPEN_SESSIONS:
+                sid, record = self._sessions.popitem(last=False)
+                closed[sid] = (self._covered(record), self._total)
+            self._open = tuple(self._sessions.values())
+        self.reset()
+        return closed
+
+    def counts(self, session_id: str | None = None) -> tuple[int, int]:
+        """(covered, total) measured lines since the session's begin(), or since the last reset()
+        for a session that isn't open."""
+        record = self._sessions.get(session_id) if session_id is not None else None
+        return self._covered(self._hit if record is None else record), self._total
+
+    def _covered(self, record: set[tuple[str, int]]) -> int:
+        hit = list(record)
+        return sum(1 for rel, line in hit if line in self._measured.get(rel, ()))
 
     def functions_run(self) -> set[tuple[str, str]]:
         """(file, qualname) of every app/ function that ran since the last reset()."""

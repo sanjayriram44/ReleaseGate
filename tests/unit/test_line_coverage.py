@@ -93,7 +93,33 @@ def test_a_new_session_starts_from_zero_and_the_old_one_keeps_its_count(tmp_path
     a = _code(c, "a")["covered"]
     c.post("/test/setup", json={"session_id": "b", "setup": {}})
     assert _code(c, "b")["covered"] < a  # type: ignore[operator]
-    assert _code(c, "a")["covered"] == a  # frozen when the next session was prepared
+    assert _code(c, "a")["covered"] == a  # the next setup doesn't wipe or change it
+
+
+def test_a_session_set_up_before_an_earlier_ones_suite_keeps_that_suites_count(
+    tmp_path: Path,
+) -> None:
+    """Spec v2: coverage stays available through the suite. Our tester set up session a, another
+    tester set up b on the same system, then a's suite ran: a's count was 0/698 (2026-12-13)."""
+    c = _system(tmp_path)
+    c.post("/test/setup", json={"session_id": "a", "setup": {}})
+    c.post("/test/setup", json={"session_id": "b", "setup": {}})
+    body = {"product": "P", "version": "1", "support_end_date": "2030-01-01"}
+    assert c.post("/api/v1/releases", json=body, headers=H).status_code == 201
+    a, b = _code(c, "a"), _code(c, "b")
+    assert a["covered"] == b["covered"] > 0  # type: ignore[operator]
+
+
+def test_only_the_last_open_sessions_keep_counting(tmp_path: Path) -> None:
+    c = _system(tmp_path)
+    ids = [f"o{i}" for i in range(line_coverage.OPEN_SESSIONS + 1)]
+    for sid in ids:
+        c.post("/test/setup", json={"session_id": sid, "setup": {}})
+    oldest = _code(c, ids[0])
+    body = {"product": "P", "version": "1", "support_end_date": "2030-01-01"}
+    c.post("/api/v1/releases", json=body, headers=H)
+    assert _code(c, ids[0]) == oldest  # closed: kept as it was
+    assert _code(c, ids[1])["covered"] > oldest["covered"]  # type: ignore[operator]
 
 
 def test_a_full_suite_covers_most_request_code_and_no_startup_code(tmp_path: Path) -> None:

@@ -118,7 +118,10 @@ keeps what was recorded the same way, with source `tester`. Coverage entries:
   `sys.monitoring` (`app/line_coverage.py`): function bodies of the service code, without the
   backup command, the `/test` harness, startup-only functions and `def` lines. A full suite
   session covers about 83% (580 of 698 lines). `/test` requests aren't counted, so reading the
-  report doesn't change it. `CODE_COVERAGE=off` turns it off (null counts, with the reason).
+  report doesn't change it. A later `/test/setup` doesn't wipe an earlier session's count: the
+  last 8 sessions keep counting (project requests carry no session id, so overlapping sessions
+  count each other's requests), and an older one keeps its final count. `CODE_COVERAGE=off`
+  turns it off (null counts, with the reason).
 - `component`: contract API operations called, out of 14.
 - `system`: acceptance criteria evaluated, out of AC-01..AC-10. AC-10 needs a restart, so a run
   reaches 9 of 10; the two-step `tester.ac10` procedure covers it.

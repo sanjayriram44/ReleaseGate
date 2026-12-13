@@ -22,7 +22,9 @@ requires.
 > target's data at its start and end; one run per target at a time (a concurrent run against the
 > same target gets 409). System setup resets all data and the test clock; the optional `setup.now`
 > (RFC 3339) sets the clock. Our system's `/test/report` gives the lines of `app/` the session's project
-> requests ran since its setup (runtime measurement; reading the report doesn't change it). AC-10 needs a restart, so it runs outside a single
+> requests ran since its setup (runtime measurement; reading the report doesn't change it; a later
+> session's setup doesn't wipe it, though overlapping sessions share data and count each other's
+> requests, so run one suite at a time against our system). AC-10 needs a restart, so it runs outside a single
 > session (README, "AC-10 across teams").
 
 ## How the limits were chosen
