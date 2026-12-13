@@ -1,6 +1,6 @@
 # Cybersecurity case
 
-**System:** ReleaseGate, release `28c0281` (tag `phase6`, deployed 2026-12-12), on one Google Compute Engine VM
+**System:** ReleaseGate, release `0b6b5b7` (tag `phase6`, deployed 2026-12-13), on one Google Compute Engine VM
 at `http://136.116.160.182` (system `:8080`, tester `:8081`).
 **Status:** draft, written 2026-12-12; needs a team member's review.
 **Related:** deployment topology (report Q5.1 figure; defined by `docker-compose.yml` and `deploy/`),

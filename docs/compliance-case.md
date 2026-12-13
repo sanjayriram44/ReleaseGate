@@ -1,6 +1,6 @@
 # Regulatory compliance case: EU Cyber Resilience Act
 
-**System:** ReleaseGate, release `28c0281` (tag `phase6`, deployed 2026-12-12), contract `docs/openapi.yaml` 1.1.0.
+**System:** ReleaseGate, release `0b6b5b7` (tag `phase6`, deployed 2026-12-13), contract `docs/openapi.yaml` 1.1.0.
 **Regulation:** Regulation (EU) 2024/2847, the Cyber Resilience Act (CRA) [1].
 **Obligations come from:** the pod's Phase 2 report (`docs/phase2_report.pdf`): §1.1 problem
 statement, §2.2 scope, §3.1 requirements REQ-01..REQ-08 with their CRA sources, and the Q2.1
