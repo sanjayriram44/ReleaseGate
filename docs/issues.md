@@ -181,9 +181,9 @@ to the shared specification (Phase 2 report and diagrams) and ticks it here.
 
 - [ ] **G6** 2.3 (−0.25) Hour estimates as ranges, per team — proof: shared spec §2.3 updated. **human task** (the estimates come from the team)
 - [ ] **G6** 3.1 (−0.25) Security and quality requirements in detail, with what is left out and why — proof: shared spec §3.1 updated. **human task**
-- [ ] **G6** 3.2 (−0.25) Deadline status names in the diagrams: `pending` / `met` / `overdue` / `not_applicable`, no `Waiting` / `Late` — proof: shared diagrams updated. **human task** — redrawn from the code in `docs/models/` (2026-12-13, with PNG/SVG exports); still to put into the shared spec
+- [ ] **G6** 3.2 (−0.25) Deadline status names in the diagrams: `pending` / `met` / `overdue` / `not_applicable`, no `Waiting` / `Late` — proof: shared diagrams updated. **human task**
 - [~] **G6** 5.1 (−0.25) Required fields per report stage — done in `docs/openapi.yaml` (`x-fields-by-stage`, contract 1.1.0); proof: shared report text §5 updated. **human task**
-- [ ] **G6** 7.1 (−0.25) Diagrams 2.1, 3.1, 7.1: no timer service, no deadline alerts, no "return the stored SBOM"; 7.1 routes match the contract — proof: shared diagrams updated. **human task** — redrawn from the code in `docs/models/` (2026-12-13, with PNG/SVG exports); still to put into the shared spec
+- [ ] **G6** 7.1 (−0.25) Diagrams 2.1, 3.1, 7.1: no timer service, no deadline alerts, no "return the stored SBOM"; 7.1 routes match the contract — proof: shared diagrams updated. **human task**
 - [ ] **G6** 9.1 (−0.25) An owner for each risk — proof: shared spec §9.1 updated. **human task** (the owners come from the team)
 - [ ] **G6** 10 (−0.25) References numbered in order of first use — proof: shared spec §10 updated. **human task**
 - [ ] **G6** Report text fixes: `awareness_time` → `awareness_at` (§1.3); AC-05 uses `PUT /test/vulnerability-source` with `mode: unreachable` (§4.3); §6.4 scope-cut sentence → "any scope change needs both teams and instructor sign-off" — proof: shared spec updated. **human task**
