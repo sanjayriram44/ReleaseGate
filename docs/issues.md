@@ -124,7 +124,7 @@ Status summary with evidence: `docs/PHASE5_PROGRESS.md`.
 - [ ] Save the Phase 5 assignment text as `docs/phase5_assignment.md` (§5.2)
 - [ ] One checker per team verifies `fixtures/report_cases.json` (P5-Q11); names and date in `docs/decisions.md` and `fixtures/README.md`
 - [ ] Team 2's final live URL and an agreed run window (P5-Q10)
-- [ ] A team member reviews the timestamp formatter change (`2591c73`, needs-human-review) and, once built, the report logic
+- [x] A team member reviews the timestamp formatter change (`2591c73`, needs-human-review) and, once built, the report logic — reported done by Daksh Agarwal on 2026-12-13; reviewer names still to add
 
 - [x] Team 2 confirms the answers in `docs/decisions.md` (Q1–Q8), including the two contract additions — 2026-11-01
 - [ ] Update the shared diagrams for "no push alerts" and the deadline status names (CLAUDE.md §10)
@@ -169,7 +169,7 @@ the team). Each item starts with its goal in bold; `scripts/metrics.py` counts t
 - [ ] **G5** Team 6 names its AC-08 checker, who checks `fixtures/report_cases.json` — proof: name and date in `docs/decisions.md` and `fixtures/README.md`. **human task**
 - [ ] **G5** Team 2 checks `fixtures/report_cases.json` (named checker: Chris Feng) — proof: name and date in `docs/decisions.md` and `fixtures/README.md`. **human task**; **blocked: Team 2's sign-off (P5-Q11)**
 - [x] **G5** A team member reviews the deadline logic (`0f2e32e`, needs-human-review) and its tests — proof: reviewer's name and date here. **human task** — reported done by Daksh Agarwal on 2026-12-12; reviewer names still to add
-- [ ] **G5** A team member reviews the timestamp formatter change (`2591c73`, needs-human-review) — proof: reviewer's name and date here. **human task**
+- [x] **G5** A team member reviews the timestamp formatter change (`2591c73`, needs-human-review) — proof: reviewer's name and date here. **human task** — reported done by Daksh Agarwal on 2026-12-13; reviewer names still to add
 - [x] **G5** A team member reviews the report logic (`app/services/reports.py`, needs-human-review) and `tests/unit/test_reports.py` — proof: reviewer's name and date here. **human task** — reported done by Daksh Agarwal on 2026-12-12; reviewer names still to add
 - [x] **G5** A team member reviews `docs/audit-immutability.md` (AC-09 code-inspection evidence) — proof: reviewer's name and date here. **human task** — reported done by Daksh Agarwal on 2026-12-12; reviewer names still to add
 - [ ] **G5** The team reviews the design requirements behind model coverage (`docs/design-requirements.md`, `tester/model.py`) — proof: reviewer's name and date here. **human task**
