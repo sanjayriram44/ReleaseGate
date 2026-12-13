@@ -1,9 +1,9 @@
 # Cybersecurity case
 
-**System:** ReleaseGate, release `28c0281` (deployed 2026-12-12), on one Google Compute Engine VM
+**System:** ReleaseGate, release `28c0281` (tag `phase6`, deployed 2026-12-12), on one Google Compute Engine VM
 at `http://136.116.160.182` (system `:8080`, tester `:8081`).
 **Status:** draft, written 2026-12-12; needs a team member's review.
-**Related:** deployment topology (`docs/figures/q5_1_deployment_topology.png`, report Q5.1),
+**Related:** deployment topology (report Q5.1 figure; defined by `docker-compose.yml` and `deploy/`),
 FMEA and fault tree (report Q7), compliance case (`docs/compliance-case.md`),
 audit-log evidence (`docs/audit-immutability.md`).
 
@@ -113,11 +113,11 @@ E5 dependencies and base image at build time; E6 the SQLite file and backups on 
 | TH6 | Information disclosure: read incident and report data; sniff traffic | AS2 via E1 (C1), and on the wire (C2) | Confidentiality of unpatched-vulnerability details in real use | **Gap (accepted for evaluation):** no authentication, no TLS. Report text is never copied into the audit log (field names only), and request logs record only error codes and messages, which name fields, not values | Acceptable only under A1 |
 | TH7 | Tampering / DoS: malformed or hostile input (bad JSON, wrong types, deep nesting, trailing newlines, huge SBOMs) | AS3, AS4 via E1 | Reject invalid input with a reason; never crash | **Control:** strict validation (400, never 422 or 500); timestamp and CVE regexes use `fullmatch`; nesting too deep → 400; CPU-heavy validation runs off the event loop. **Gap:** no request-size limit and no rate limit | A very large upload can still exhaust memory or CPU (Q5 L1, L5, L8) |
 | TH8 | Tampering: injection | AS1–AS3 via E1 | Stored text can't change queries | **Control:** every query uses SQLite parameters; no SQL is built from request data. The API returns JSON only and renders no HTML | A client that renders report text as HTML must escape it |
-| TH9 | Tampering: edit the SQLite file or drop the triggers on the host | AS1 via E6 | Audit immutability | **Gap (stated limit):** anyone with write access to the file can do it; mitigation is restricted VM access (A2) and nightly backups outside the volume; restore untested | Phase 2 report Q8.1 already states this limit |
+| TH9 | Tampering: edit the SQLite file or drop the triggers on the host | AS1 via E6 | Audit immutability | **Gap (stated limit):** anyone with write access to the file can do it; mitigation is restricted VM access (A2) and nightly backups outside the volume; restoring the newest backup was tested on 2026-12-13 | Phase 2 report Q8.1 already states this limit |
 | TH10 | Misuse of the tester as a request relay (server-side request forgery) | Third-party services via E3 | The tester should only test intended systems | **Gap:** `/test/setup` accepts any http(s) `target_url` and then sends test traffic, including reset calls, to it. Requests carry no credentials or cloud metadata headers, so the Google metadata server (which requires a `Metadata-Flavor` header) is not reachable through it | The course interface requires arbitrary targets; an allowlist of registered pod URLs would close it |
 | TH11 | Vulnerable or malicious dependency | AS4, AS6 via E5 | Known-vulnerable components are found and fixed | **Partial:** versions and hashes pinned in `uv.lock`, installed with `--locked`; a manual pip-audit found 2 packages with advisories (certifi, opentelemetry-api), fixes deferred to the next deploy. **Gap:** no scan in CI, no image scan | See §6 |
 | TH12 | Elevation of privilege inside a container | AS6 via any code-execution bug | Limit damage of a compromise | **Control:** both containers run as non-root users; no secrets in the repository or images (`.env` is git-ignored) | Doesn't stop access to the data volume the api can write |
-| TH13 | DoS: service down and nobody notices | AS4 | Availability while incidents are open | **Partial:** restart on crash, health checks, startup script after reboot. **Gap:** no external uptime monitor, no restart on "unhealthy" (Q7.1 F1, Q7.3) | |
+| TH13 | DoS: service down and nobody notices | AS4 | Availability while incidents are open | **Partial:** restart on crash, health checks, startup script after reboot, and an external uptime check on `/health` every 5 minutes from 4 regions that emails the team when it fails. **Gap:** no automatic restart when the api hangs (Docker restarts only on exit), so a person must act on the alert (Q7.1 F1, Q7.3) | The alert path is configured but has not been triggered by a real failure |
 
 ## 5. Evidence for each claimed control
 
@@ -135,12 +135,13 @@ https://github.com/sanjayriram44/ReleaseGate/actions/runs/48919669361 unless sta
 | Parameterised SQL only (TH8) | Code review (search of `app/` for SQL built with f-strings or `format`) | None found (2026-12-12) | Review, not a tool; no SAST rule set (Ruff's security rules are not enabled, Q4.4) |
 | Non-root containers, no secrets in repo (TH12) | Configuration review | `Dockerfile` `USER app`, `tester/Dockerfile` `USER tester`; `.gitignore` covers `.env` | No image scan |
 | Pinned dependencies; known-vulnerability scan (TH11) | `uv sync --locked` in CI; pip-audit 2.10.1 run by hand on 2026-12-12 | Lockfile check passes; 3 advisories in 2 packages (Q4.4) | Scan not in CI; fixes not yet deployed |
+| External uptime check and alert (TH13) | Google Cloud Monitoring check `releasegate-health`, created 2026-12-13 | Passed in all 4 regions on its first runs; alert policy emails the team after more than one region fails for a minute (`docs/test-reports/2026-12-13-deploy-full.md`) | The alert has not yet fired on a real outage; detection only, no automatic recovery |
+| Backups can be restored (TH9) | Restore of the newest nightly backup into a scratch container on the VM, 2026-12-13 | PASS: `PRAGMA integrity_check` ok; app served it with the audit log and data intact; PATCH on an audit event 405 (same report) | Tested on a copy, not by replacing the live database |
 | Firewall exposes only the two service ports (boundary 1) | Configuration review of `deploy/gcp.sh` | Rules allow TCP 8080 and 8081 from anywhere | SSH rule of the default network not managed or checked by us |
 
 Proposed or untested controls (not claimed as working): authentication and TLS (TH2, TH3, TH6);
 request-size and rate limits (TH7); a target allowlist for the tester (TH10); pip-audit in CI and
-image scanning (TH11); uptime monitor and restart-on-unhealthy (TH13, Q7.3); backup restore drill
-(TH9).
+image scanning (TH11); automatic restart of a hung api (TH13, Q7.3).
 
 ## 6. Unresolved risks
 
@@ -151,7 +152,7 @@ image scanning (TH11); uptime monitor and restart-on-unhealthy (TH13, Q7.3); bac
 | No size or rate limits (TH7) | A large upload or request flood can slow or stop the service | Body-size limit (413) and a per-client rate limit at the proxy |
 | Tester relays requests to any URL (TH10) | Third parties can be sent reset traffic from our IP | Restrict `target_url` to the registered pod URLs once grading is over |
 | Dependency advisories (TH11) | certifi: tester's HTTPS to Team 2 could be intercepted by an attacker holding a compromised key; opentelemetry: not reachable in our configuration (Q4.4) | Upgrade both in the next deploy; add pip-audit to CI |
-| Host-level tampering (TH9) | Audit log can be altered by someone with VM access | Restricted access (A2), backups, and a tested restore |
+| Host-level tampering (TH9) | Audit log can be altered by someone with VM access | Restricted access (A2) and nightly backups with a tested restore (2026-12-13) |
 
 ## 7. Conclusion
 

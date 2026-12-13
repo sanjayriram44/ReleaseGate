@@ -1,6 +1,6 @@
 # Regulatory compliance case: EU Cyber Resilience Act
 
-**System:** ReleaseGate, release `28c0281` (deployed 2026-12-12), contract `docs/openapi.yaml` 1.1.0.
+**System:** ReleaseGate, release `28c0281` (tag `phase6`, deployed 2026-12-12), contract `docs/openapi.yaml` 1.1.0.
 **Regulation:** Regulation (EU) 2024/2847, the Cyber Resilience Act (CRA) [1].
 **Obligations come from:** the pod's Phase 2 report (`docs/phase2_report.pdf`): §1.1 problem
 statement, §2.2 scope, §3.1 requirements REQ-01..REQ-08 with their CRA sources, and the Q2.1
@@ -33,8 +33,9 @@ the main control against the system giving false legal assurance.
 
 Evidence is from the final release `28c0281`: CI run
 https://github.com/sanjayriram44/ReleaseGate/actions/runs/48919669361 (all stages green; 537
-tests passed), the tester's required checks (`docs/metrics.md`, 2026-12-12), and the documents
-named. Test paths are under `tests/`.
+tests passed), the full live run on the deployed system on 2026-12-13 (122/122 passed, tester
+114/114, AC-10 PASS; `docs/test-reports/2026-12-13-deploy-full.md`), and the documents named.
+Test paths are under `tests/`.
 
 ### O1. Handle vulnerabilities during the support period — Art. 13(8) [1]
 
@@ -85,8 +86,8 @@ named. Test paths are under `tests/`.
   - Unknown CVE → 404 `CVE_UNKNOWN`; unreachable source → 503, checked first
     (`app/services/vulnerability_source.py`). An empty list is only returned for a known CVE
     that affects nothing, so "no results" can't be mistaken for "safe".
-- **Evidence:** AC-04 (6/6: 100% recall and precision on the 5 fixture CVEs, live latency
-  0.03 s on 2026-11-23); AC-05 (3/3); `acceptance/test_ac04_fixture.py`,
+- **Evidence:** AC-04 (6/6: 100% recall and precision on the 5 fixture CVEs, slowest live
+  query 0.10 s on 2026-12-13); AC-05 (3/3); `acceptance/test_ac04_fixture.py`,
   `acceptance/test_cve_query.py`.
 - **Status:** **partial.**
 - **Why partial:** only the built-in fixture vulnerability source exists. The Phase 2 plan named
@@ -175,7 +176,7 @@ named. Test paths are under `tests/`.
     are enabled (`Database.reset()`); a production-configured app doesn't mount it.
   - Data lives in SQLite on a Docker named volume, with nightly backups outside the volume.
 - **Evidence:** AC-09 (9/9); AC-10 (state identical after a real container restart, in CI on
-  every push and live on 2026-11-23); `unit/test_audit_immutability.py` (static scan of `app/`
+  every push and live on 2026-12-13); `unit/test_audit_immutability.py` (static scan of `app/`
   plus trigger tests), `unit/test_reset_gate.py`, `acceptance/test_ac09_audit.py`,
   `acceptance/test_audit.py`, `acceptance/test_audit_coverage.py` (every state-changing route has
   an audit test); `docs/audit-immutability.md`.
@@ -183,8 +184,9 @@ named. Test paths are under `tests/`.
 - **Why partial:** (1) the user in each entry is the `X-User-Id` header, which identifies the
   caller but is **not authenticated** (Phase 2 §5: authentication is outside the common scope),
   so attribution is only as trustworthy as the callers. (2) Anyone with write access to the
-  SQLite file on the VM can drop the triggers; backups are the mitigation, and a restore has
-  never been tested. (3) On the evaluation deployment the test reset is enabled and wipes the log
+  SQLite file on the VM can drop the triggers; nightly backups are the mitigation, and restoring the newest one
+  was tested on 2026-12-13 (integrity check `ok`, audit log and data intact;
+  `docs/test-reports/2026-12-13-deploy-full.md`). (3) On the evaluation deployment the test reset is enabled and wipes the log
   (synthetic data only).
 - **Consequence:** the log is reliable evidence against changes made through the API, but not
   against a compromised host, and not as proof of identity.
@@ -211,8 +213,9 @@ named. Test paths are under `tests/`.
    Corrective work: Team 2's named checkers sign off the fixtures.
 4. **No deadline alerts (O5).** Consequence: missed deadlines are visible only when someone
    looks. Corrective work: a reminder job reading the same computed deadlines.
-5. **Backup restore untested (O7).** Consequence: evidence could be lost if the volume is lost.
-   Corrective work: one timed restore drill (Q7.1 F3).
+5. **Evidence since the last backup can be lost (O7).** Backups are nightly, and a restore was
+   tested on 2026-12-13. Consequence: losing the volume loses up to a day of records.
+   Corrective work: more frequent backups if the system held real data.
 
 ## References
 
