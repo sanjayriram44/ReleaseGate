@@ -1,26 +1,29 @@
 # Full live run, 2026-12-13
 
-**Commit:** `28c0281c02caedefce18e9aa27f2e08d0e413caf`
+**Commit:** `0b6b5b7878f960e8e7ead3e13897f842c7f9edf7`
 **Target:** `http://136.116.160.182:8080`
 **Mode:** full (destructive: tester run, smoke test and an AC-10 restart; the demo data was re-seeded afterwards)
 **Result:** 122/122 passed (required tester checks, AC-01..AC-09 and the contract, plus the run steps; 0/0 informational)
 **AC-10:** PASS
-**Latency:** slowest AC-04 query 0.10 s; slowest AC-05 error 0.03 s (limits 10 s and 15 s)
+**Latency:** slowest AC-04 query 0.03 s; slowest AC-05 error 0.13 s (limits 10 s and 15 s)
 
 | Step | Result | Detail |
 |---|---|---|
-| health | PASS | ok, commit 28c0281c02ca |
+| health | PASS | ok, commit 0b6b5b7878f9 |
 | openapi | PASS | all 20 built contract operations listed |
 | test-endpoints | PASS | on (GET /test answered 200) |
 | malformed-request | PASS | 400 INVALID_REQUEST: product is required |
-| cve-query | PASS | 404 CVE_UNKNOWN in 0.16 s |
+| cve-query | PASS | 404 CVE_UNKNOWN in 0.09 s |
 | tester | PASS | 114/114 required, 0/0 informational |
 | smoke | PASS | ALL CHECKS PASSED |
 | ac10-restart | PASS | state unchanged after restart (same clock, exact JSON) |
-| reseed | PASS | demo data at real time: release rel-2369e1c8, incident inc-b211ec61 |
+| reseed | PASS | demo data at real time: release rel-1806c24f, incident inc-2521be06 |
 
-**Main problem / owner:** none. Run by Claude with Daksh Agarwal's approval (2026-12-12); the
-live data was reset and re-seeded as above.
+**Main problem / owner:** none. Run by Claude with Daksh Agarwal's approval after the `0b6b5b7`
+deploy (`2026-12-13-deploy.md`); the live data was reset and re-seeded as above. Earlier the same
+day the same run passed 122/122 on `28c0281` (demo `rel-2369e1c8`, `inc-b211ec61`); the operations
+checks below are from that morning and still apply (`0b6b5b7` changes only the per-session code
+coverage).
 
 ## Operations (G7)
 
