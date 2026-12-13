@@ -41,8 +41,11 @@ still held the newly seeded demo data.
 North America, South America). First results passed in all four regions (São Paulo first, at 04:32 UTC;
 all green in the Cloud console by about 04:36). Cost: uptime checks are free up to 1 million executions per project a
 month (this one makes about 54,000), per the Google Cloud Observability pricing page read on
-2026-12-13. No alerting policy or notification channel yet, so a failure shows in the console but
-emails nobody.
+2026-12-13. Alerting (added 2026-12-13, approved by Daksh Agarwal): policy
+"ReleaseGate /health uptime check failing" fires when the check fails in more than one region
+for a minute, and emails Daksh Agarwal (email notification channel "ReleaseGate alerts (Daksh)").
+Alerting is free until 2027-09-01; after that it would be $0.35 a month for this policy's one
+metric reference.
 Side effect: the checks are project requests, so during a harness session they add the
 `/health` route's lines to the system's per-session code coverage.
 

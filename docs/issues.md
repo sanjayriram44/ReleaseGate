@@ -191,7 +191,7 @@ to the shared specification (Phase 2 report and diagrams) and ticks it here.
 
 ### Operations (G7)
 
-- [x] **G7** Uptime monitor on `/health` — proof: a Phase 6 deploy report with a `**Uptime monitor:** PASS` line naming the service. **human task** (needs an account) — done 2026-12-13: Google Cloud Monitoring uptime check `releasegate-health` (HTTP `GET :8080/health`, body contains `"status":"ok"`, every 5 min, default regions; within the free 1 million executions a month); `**Uptime monitor:** PASS` in `docs/test-reports/2026-12-13-deploy-full.md`. No alert email yet
+- [x] **G7** Uptime monitor on `/health` — proof: a Phase 6 deploy report with a `**Uptime monitor:** PASS` line naming the service. **human task** (needs an account) — done 2026-12-13: Google Cloud Monitoring uptime check `releasegate-health` (HTTP `GET :8080/health`, body contains `"status":"ok"`, every 5 min, default regions; within the free 1 million executions a month); `**Uptime monitor:** PASS` in `docs/test-reports/2026-12-13-deploy-full.md`; an alerting policy emails Daksh Agarwal when it fails in more than one region
 - [ ] **G7** Tag `phase6` on the deployed commit (`git tag phase6 <sha> && git push origin phase6`) — proof: `git ls-remote --tags origin`; G7 row. **human task**
 
 ### Needed from people (PHASE6_PREP §4)
