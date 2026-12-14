@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-14T00:44:27Z",
+  "method": "GET",
+  "url": "http://136.116.160.182:8081/test/report?session_id=no-such-session-phase6",
+  "status": 404,
+  "body": {
+    "message": "unknown session no-such-session-phase6",
+    "source": "tester"
+  }
+}

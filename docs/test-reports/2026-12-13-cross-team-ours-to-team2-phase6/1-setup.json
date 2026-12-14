@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-14T00:44:13Z",
+  "method": "POST",
+  "url": "http://136.116.160.182:8081/test/setup",
+  "status": 201,
+  "body": {
+    "session_id": "f783d5d0-1f4d-40b1-a914-9c752063af09"
+  },
+  "request": {
+    "target_url": "https://cra-phase3-api-456725640364.us-central1.run.app"
+  }
+}
