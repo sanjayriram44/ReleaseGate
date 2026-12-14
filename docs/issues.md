@@ -160,8 +160,8 @@ the team). Each item starts with its goal in bold; `scripts/metrics.py` counts t
 
 ### Interoperability (G3)
 
-- [ ] **G3** Written report of Team 2 → ours with every failure and its owner: the 393/395 run of 2026-11-22 (missing `Content-Type`: ours, issue 3b; "a null report field": owner not yet known, since our null-is-missing behavior is the agreed P5-Q2 answer), or a new run after 3b is deployed — proof: `docs/test-reports/YYYY-MM-DD-cross-team-team2-to-ours.md` with `Result: X/Y passed (in scope)`. **blocked: Team 2's written results (PHASE6_PREP §4)**
-- [ ] **G3** Final cross-team run ours → Team 2 for Phase 6, if the assignment asks for a new one (latest: 89/89, 2026-12-06) — proof: `docs/test-reports/YYYY-MM-DD-cross-team-ours-to-team2.md`. **blocked: the Phase 6 assignment text and a run window with Team 2**
+- [x] **G3** Written report of Team 2 → ours with every failure and its owner: the 393/395 run of 2026-11-22 (missing `Content-Type`: ours, issue 3b; "a null report field": owner not yet known, since our null-is-missing behavior is the agreed P5-Q2 answer), or a new run after 3b is deployed — proof: `docs/test-reports/YYYY-MM-DD-cross-team-team2-to-ours.md` with `Result: X/Y passed (in scope)`. **blocked: Team 2's written results (PHASE6_PREP §4)** — done 2026-12-13: Team 2's suite on `cdf86de`, 394/395 (the one failure was Team 2's test on a null field; they fixed it, then 395/395 on a local copy) — `docs/test-reports/2026-12-13-cross-team-team2-to-ours.md`
+- [x] **G3** Final cross-team run ours → Team 2 for Phase 6, if the assignment asks for a new one (latest: 89/89, 2026-12-06) — proof: `docs/test-reports/YYYY-MM-DD-cross-team-ours-to-team2.md`. **blocked: the Phase 6 assignment text and a run window with Team 2** — done 2026-12-14 UTC: 114/114, session `f783d5d0-1f4d-40b1-a914-9c752063af09` (`docs/test-reports/2026-12-13-cross-team-ours-to-team2-phase6.md`)
 
 ### Human-verified correctness (G5)
 
@@ -193,7 +193,7 @@ to the shared specification (Phase 2 report and diagrams) and ticks it here.
 ### Operations (G7)
 
 - [x] **G7** Uptime monitor on `/health` — proof: a Phase 6 deploy report with a `**Uptime monitor:** PASS` line naming the service. **human task** (needs an account) — done 2026-12-13: Google Cloud Monitoring uptime check `releasegate-health` (HTTP `GET :8080/health`, body contains `"status":"ok"`, every 5 min, default regions; within the free 1 million executions a month); `**Uptime monitor:** PASS` in `docs/test-reports/2026-12-13-deploy-full.md`; an alerting policy emails Daksh Agarwal when it fails in more than one region
-- [x] **G7** Tag `phase6` on the deployed commit (`git tag phase6 <sha> && git push origin phase6`) — proof: `git ls-remote --tags origin`; G7 row. **human task** — done 2026-12-13: `phase6` → `28c0281`, then moved to `0b6b5b7` after its deploy and full live run (both approved by Daksh Agarwal)
+- [x] **G7** Tag `phase6` on the deployed commit (`git tag phase6 <sha> && git push origin phase6`) — proof: `git ls-remote --tags origin`; G7 row. **human task** — done 2026-12-13: `phase6` → `28c0281`, then moved to `0b6b5b7` after its deploy and full live run, then to `cdf86de` after its deploy and the cross-team runs on it (each approved by Daksh Agarwal)
 
 ### Needed from people (PHASE6_PREP §4)
 

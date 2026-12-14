@@ -1,6 +1,6 @@
 # Cybersecurity case
 
-**System:** ReleaseGate, release `0b6b5b7` (tag `phase6`, deployed 2026-12-13), on one Google Compute Engine VM
+**System:** ReleaseGate, release `cdf86de` (tag `phase6`, deployed 2026-12-14 UTC), on one Google Compute Engine VM
 at `http://136.116.160.182` (system `:8080`, tester `:8081`).
 **Status:** draft, written 2026-12-12; needs a team member's review.
 **Related:** deployment topology (report Q5.1 figure; defined by `docker-compose.yml` and `deploy/`),
@@ -115,9 +115,9 @@ E5 dependencies and base image at build time; E6 the SQLite file and backups on 
 | TH8 | Tampering: injection | AS1–AS3 via E1 | Stored text can't change queries | **Control:** every query uses SQLite parameters; no SQL is built from request data. The API returns JSON only and renders no HTML | A client that renders report text as HTML must escape it |
 | TH9 | Tampering: edit the SQLite file or drop the triggers on the host | AS1 via E6 | Audit immutability | **Gap (stated limit):** anyone with write access to the file can do it; mitigation is restricted VM access (A2) and nightly backups outside the volume; restoring the newest backup was tested on 2026-12-13 | Phase 2 report Q8.1 already states this limit |
 | TH10 | Misuse of the tester as a request relay (server-side request forgery) | Third-party services via E3 | The tester should only test intended systems | **Gap:** `/test/setup` accepts any http(s) `target_url` and then sends test traffic, including reset calls, to it. Requests carry no credentials or cloud metadata headers, so the Google metadata server (which requires a `Metadata-Flavor` header) is not reachable through it | The course interface requires arbitrary targets; an allowlist of registered pod URLs would close it |
-| TH11 | Vulnerable or malicious dependency | AS4, AS6 via E5 | Known-vulnerable components are found and fixed | **Partial:** versions and hashes pinned in `uv.lock`, installed with `--locked`; a manual pip-audit found 2 packages with advisories (certifi, opentelemetry-api), fixes deferred to the next deploy. **Gap:** no scan in CI, no image scan | See §6 |
+| TH11 | Vulnerable or malicious dependency | AS4, AS6 via E5 | Known-vulnerable components are found and fixed | **Partial:** versions and hashes pinned in `uv.lock`, installed with `--locked`; pip-audit in CI fails the build on any known advisory in the locked runtime dependencies (the 3 found on 2026-12-12 in certifi and opentelemetry-api were fixed by upgrades in `cdf86de`). **Gap:** no image scan | See §6 |
 | TH12 | Elevation of privilege inside a container | AS6 via any code-execution bug | Limit damage of a compromise | **Control:** both containers run as non-root users; no secrets in the repository or images (`.env` is git-ignored) | Doesn't stop access to the data volume the api can write |
-| TH13 | DoS: service down and nobody notices | AS4 | Availability while incidents are open | **Partial:** restart on crash, health checks, startup script after reboot, and an external uptime check on `/health` every 5 minutes from 4 regions that emails the team when it fails. **Gap:** no automatic restart when the api hangs (Docker restarts only on exit), so a person must act on the alert (Q7.1 F1, Q7.3) | The alert path is configured but has not been triggered by a real failure |
+| TH13 | DoS: service down and nobody notices | AS4 | Availability while incidents are open | **Partial:** restart on crash, health checks, startup script after reboot, and an external uptime check on `/health` every 5 minutes from 4 regions that emails the team when it fails. Since `cdf86de`, `deploy/autoheal.sh` (cron, every 2 minutes) restarts a container Docker marks unhealthy, so a hung api recovers without a person (Q7.1 F1, Q7.3). **Gap:** up to about 45 s to be marked unhealthy plus up to 2 minutes before the restart | The alert path is configured but has not been triggered by a real failure |
 
 ## 5. Evidence for each claimed control
 
@@ -134,14 +134,15 @@ https://github.com/sanjayriram44/ReleaseGate/actions/runs/48919669361 unless sta
 | Input validation without crashes (TH7) | Unit, acceptance and tester checks with malformed input | Pass: `unit/test_sbom_validation.py` (`test_too_deeply_nested_components_are_rejected_not_a_crash`, `test_too_deeply_nested_json_is_rejected_not_a_crash`), `test_trailing_whitespace.py`, `test_sbom_media_type.py`; AC-03 and AC-06 failure paths; tester `contract.invalid_keeps_existing` | No test with very large bodies; size and rate limits absent |
 | Parameterised SQL only (TH8) | Code review (search of `app/` for SQL built with f-strings or `format`) | None found (2026-12-12) | Review, not a tool; no SAST rule set (Ruff's security rules are not enabled, Q4.4) |
 | Non-root containers, no secrets in repo (TH12) | Configuration review | `Dockerfile` `USER app`, `tester/Dockerfile` `USER tester`; `.gitignore` covers `.env` | No image scan |
-| Pinned dependencies; known-vulnerability scan (TH11) | `uv sync --locked` in CI; pip-audit 2.10.1 run by hand on 2026-12-12 | Lockfile check passes; 3 advisories in 2 packages (Q4.4) | Scan not in CI; fixes not yet deployed |
+| Pinned dependencies; known-vulnerability scan (TH11) | `uv sync --locked` in CI; CI job `dependency-audit`: pip-audit 2.10.1 `--strict` on the exported locked runtime dependencies | Lockfile check passes; 0 advisories on `cdf86de` (CI run 49184502174). The 3 advisories in 2 packages found by hand on 2026-12-12 (Q4.4) were fixed by the upgrades in `cdf86de` | Python packages only; no image scan |
 | External uptime check and alert (TH13) | Google Cloud Monitoring check `releasegate-health`, created 2026-12-13 | Passed in all 4 regions on its first runs; alert policy emails the team after more than one region fails for a minute (`docs/test-reports/2026-12-13-deploy-full.md`) | The alert has not yet fired on a real outage; detection only, no automatic recovery |
+| Automatic restart of a hung api (TH13, Q7.3) | CI container-smoke on `cdf86de`: `scripts/check_autoheal.sh` freezes the api with SIGSTOP, waits for Docker to mark it unhealthy, runs `deploy/autoheal.sh`, then checks `/health` and that the data is unchanged | Pass (CI run 49184502174); on the VM the cron job is installed and both containers healthy (`docs/test-reports/2026-12-14-deploy.md`) | Not yet triggered on the VM; a restart loses the test clock and per-session code coverage |
 | Backups can be restored (TH9) | Restore of the newest nightly backup into a scratch container on the VM, 2026-12-13 | PASS: `PRAGMA integrity_check` ok; app served it with the audit log and data intact; PATCH on an audit event 405 (same report) | Tested on a copy, not by replacing the live database |
 | Firewall exposes only the two service ports (boundary 1) | Configuration review of `deploy/gcp.sh` | Rules allow TCP 8080 and 8081 from anywhere | SSH rule of the default network not managed or checked by us |
 
 Proposed or untested controls (not claimed as working): authentication and TLS (TH2, TH3, TH6);
-request-size and rate limits (TH7); a target allowlist for the tester (TH10); pip-audit in CI and
-image scanning (TH11); automatic restart of a hung api (TH13, Q7.3).
+request-size and rate limits (TH7); a target allowlist for the tester (TH10); image scanning
+(TH11).
 
 ## 6. Unresolved risks
 
@@ -151,7 +152,7 @@ image scanning (TH11); automatic restart of a hung api (TH13, Q7.3).
 | Test reset reachable on the evaluation deployment (TH4) | Anyone can wipe the data and audit log, possibly during grading | Accepted (the course harness requires it); runs are announced to Team 2; turn the flag off after grading |
 | No size or rate limits (TH7) | A large upload or request flood can slow or stop the service | Body-size limit (413) and a per-client rate limit at the proxy |
 | Tester relays requests to any URL (TH10) | Third parties can be sent reset traffic from our IP | Restrict `target_url` to the registered pod URLs once grading is over |
-| Dependency advisories (TH11) | certifi: tester's HTTPS to Team 2 could be intercepted by an attacker holding a compromised key; opentelemetry: not reachable in our configuration (Q4.4) | Upgrade both in the next deploy; add pip-audit to CI |
+| New dependency advisories (TH11) | A package in a deployed release can gain a published vulnerability after the release (3 did between Phase 5 and 2026-12-12) | CI fails on any advisory at the next build; upgrade and redeploy, as in `cdf86de` |
 | Host-level tampering (TH9) | Audit log can be altered by someone with VM access | Restricted access (A2) and nightly backups with a tested restore (2026-12-13) |
 
 ## 7. Conclusion
