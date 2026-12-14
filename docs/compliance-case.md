@@ -31,10 +31,12 @@ the main control against the system giving false legal assurance.
 
 ## 2. Obligation → requirement → controls → evidence → status
 
-Evidence is from the final release `28c0281`: CI run
-https://github.com/sanjayriram44/ReleaseGate/actions/runs/48919669361 (all stages green; 537
+Evidence is from the final release `cdf86de`: CI run
+https://github.com/sanjayriram44/ReleaseGate/actions/runs/49184502174 (all 8 stages green; 546
 tests passed), the full live run on the deployed system on 2026-12-13 (122/122 passed, tester
-114/114, AC-10 PASS; `docs/test-reports/2026-12-13-deploy-full.md`), and the documents named.
+114/114, AC-10 PASS; `docs/test-reports/2026-12-13-deploy-full.md`, on `0b6b5b7`, whose `app/`
+and `tester/` code is identical to `cdf86de`'s), Team 2's suite against the deployed `cdf86de`
+(`docs/test-reports/2026-12-13-cross-team-team2-to-ours.md`), and the documents named.
 Test paths are under `tests/`.
 
 ### O1. Handle vulnerabilities during the support period — Art. 13(8) [1]

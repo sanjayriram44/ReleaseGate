@@ -121,8 +121,8 @@ E5 dependencies and base image at build time; E6 the SQLite file and backups on 
 
 ## 5. Evidence for each claimed control
 
-Implemented and verified controls (final release `28c0281`, CI run
-https://github.com/sanjayriram44/ReleaseGate/actions/runs/48919669361 unless stated):
+Implemented and verified controls (final release `cdf86de`, CI run
+https://github.com/sanjayriram44/ReleaseGate/actions/runs/49184502174 unless stated):
 
 | Control | Method and scope | Result / evidence | Limitations |
 |---|---|---|---|
