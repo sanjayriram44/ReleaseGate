@@ -197,7 +197,7 @@ replacing the release's previous components and writing its audit entry in one t
 
 - **No production vulnerability data.** The only source is the test fixture source, so with
   test endpoints off every CVE is unknown (404). The proposed production source, a local OSV
-  snapshot replacing Dependency-Track, waits for instructor sign-off (`docs/decisions.md`, Q8);
+  snapshot replacing Dependency-Track, was not built (`docs/decisions.md`, Q8);
   see `spikes/dependency_track/`.
 - **Draft CVE ground truth.** `fixtures/ground_truth.json` (AC-04) hasn't been verified by the
   two teams' checkers yet, so AC-04 passing shows agreement with the draft only.
