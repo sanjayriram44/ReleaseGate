@@ -93,8 +93,8 @@ Test paths are under `tests/`.
   `acceptance/test_cve_query.py`.
 - **Status:** **partial.**
 - **Why partial:** only the built-in fixture vulnerability source exists. The Phase 2 plan named
-  Dependency-Track as the source; a local OSV snapshot was proposed instead and was not
-  built (`docs/decisions.md`, Q8). The AC-04 expected results were checked by our
+  Dependency-Track as the source; a local OSV snapshot was proposed instead and still needs
+  instructor sign-off (`docs/decisions.md`, Q8). The AC-04 expected results were checked by our
   team (Donovan Baran) but not yet by Team 2's named checker.
 - **Consequence:** the matching and error handling are verified, but the system can't answer for
   real CVEs until a real source is connected.
@@ -206,8 +206,8 @@ Test paths are under `tests/`.
 ## 4. Remaining gaps and their consequences
 
 1. **No real vulnerability source (O3).** Consequence: the system can't be used on real CVEs.
-   Corrective work: implement the OSV snapshot source behind the existing source
-   interface.
+   Corrective work: instructor sign-off for the OSV snapshot, then implement it behind the
+   existing source interface.
 2. **Identity is asserted, not authenticated (O7).** Consequence: audit entries can be falsely
    attributed. Corrective work: authentication in front of the API before any real use.
 3. **Ground truth not cross-checked (O3, O6).** Consequence: AC-04 and AC-08 passes show

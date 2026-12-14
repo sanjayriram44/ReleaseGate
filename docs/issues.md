@@ -200,4 +200,4 @@ to the shared specification (Phase 2 report and diagrams) and ticks it here.
 - [ ] **G1** Save the Phase 6 assignment text as `docs/phase6_assignment.md`, then set G1 in `docs/goals.md` and write the Phase 6 handoff — **human task**; **blocked: the assignment text**. Until then, no change to `app/harness.py`, `tester/harness.py` or the `/test` endpoints
 - [ ] Phase 4 and Phase 5 grades and grader feedback recorded; each piece of feedback becomes an issue here — **human task**
 - [ ] Phase 6 deadline, and whether (and how long) the VM must stay up — **human task** (billing)
-- [ ] Production vulnerability source (OSV snapshot instead of Dependency-Track) — proof: decision in `docs/decisions.md`. **not built**; no instructor sign-off needed (confirmed 2026-12-13)
+- [ ] Production vulnerability source (OSV snapshot instead of Dependency-Track) — proof: decision in `docs/decisions.md`. **human task**; **blocked: instructor sign-off (Q8)**

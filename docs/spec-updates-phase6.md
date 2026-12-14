@@ -227,7 +227,7 @@ items, so fix both. Changes:
 - Database "engine still undecided" → "SQLite on a persistent volume"; its contents → releases,
   components, incidents, submissions, report data, audit log.
 - Vulnerability source "Dependency-Track or the pod dataset (undecided)" → "fixture records
-  (`PUT /api/v1/test/vulnerability-source`); production source not built".
+  (`PUT /api/v1/test/vulnerability-source`); production source pending instructor sign-off".
 - Footer "Still open…" → "Still open: the production vulnerability source."
 - Routes, to match the contract (all under `/api/v1`):
 
@@ -256,7 +256,7 @@ an outcome line. Both risks are resolved; the outcomes are recorded facts.
 > targets only after waiting for Dependency-Track's processing and mirroring the NVD (about
 > 17 minutes cold, 6.6 GB), so the pod took the fallback: both teams match purls against
 > fixture vulnerability records loaded through `PUT /api/v1/test/vulnerability-source`. A local
-> OSV snapshot as the production source was proposed but not built.
+> OSV snapshot as the production source waits for instructor sign-off.
 >
 > **Risk 2.** Investigation proposal, owner, and deadline: Owner: [TO FILL: name]. We will review
 > Article 14 [1]… *(rest unchanged)*
