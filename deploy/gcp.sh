@@ -3,7 +3,7 @@
 #   PROJECT=<id> bash deploy/gcp.sh create           # one time: API, static IP, firewall, VM
 #   PROJECT=<id> bash deploy/gcp.sh update [ref]     # build ref (default origin/main); data kept
 #   PROJECT=<id> bash deploy/gcp.sh rollback <tag>   # build an earlier tag; data kept
-#   PROJECT=<id> bash deploy/gcp.sh status           # VM state and /health of system and tester
+#   PROJECT=<id> bash deploy/gcp.sh status           # VM state, /health of both, disk use
 #   PROJECT=<id> bash deploy/gcp.sh full             # DESTRUCTIVE full live run (warn Team 2)
 # update and rollback then run scripts/post_deploy_check.sh (non-destructive): PASS or FAIL.
 # full runs it with --full: tester, smoke, AC-10 across `docker compose restart api`, re-seed,
@@ -44,8 +44,10 @@ deploy_ref() {
   echo "Deploying $ref ($sha); previously deployed: $prev"
   vm "cd /opt/releasegate && sudo git checkout --quiet --detach $sha \
     && sudo GIT_SHA=$sha TESTER_DEFAULT_TARGET=$public docker compose up -d --build \
+    && sudo docker image prune -f \
     && { test -x /usr/sbin/cron || { sudo apt-get update -qq && sudo apt-get install -y -qq cron; }; } \
-    && sudo install -m 0644 deploy/releasegate-backup.cron /etc/cron.d/releasegate-backup"
+    && sudo install -m 0644 deploy/releasegate-backup.cron /etc/cron.d/releasegate-backup \
+    && sudo install -m 0644 deploy/releasegate-autoheal.cron /etc/cron.d/releasegate-autoheal"
   if [ "$(git -C "$HERE/.." rev-parse HEAD)" != "$sha" ]; then
     echo "Note: this checkout isn't at $sha, and the checks read the contract from it."
   fi
@@ -91,6 +93,8 @@ case "${1:-}" in
       curl -s --max-time 5 "http://$(ip):$port/health" || printf '(not answering)'
       echo
     done
+    # Disk use (Q7.1 F4: logs, images and backups share the 20 GB boot disk).
+    vm "df -h / && sudo docker system df"
     ;;
   full)
     sha="$(vm "cd /opt/releasegate && sudo git rev-parse HEAD" | tr -d '\r' | tail -n 1)"

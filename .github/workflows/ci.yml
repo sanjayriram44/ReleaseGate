@@ -12,6 +12,15 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
+  # Known vulnerabilities in the locked runtime dependencies (what the images install) fail the
+  # build. Exported with hashes so pip-audit checks exactly the pinned versions.
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv export --locked --no-dev --no-emit-project --format requirements-txt -o runtime.txt
+      - run: uvx pip-audit@2.10.1 --strict --disable-pip --require-hashes -r runtime.txt
   # Stages B-D each run part of the suite and keep their coverage data for the G5 gate below.
   # tests/unit/test_ci_split.py checks that every test file runs in exactly one of them.
   unit:
@@ -127,6 +136,10 @@ jobs:
         run: |
           for i in $(seq 1 60); do curl -fsS localhost:8080/health && exit 0; sleep 1; done
           exit 1
+      - run: uv run python scripts/container_smoke.py verify http://localhost:8080 state.json
+      # Q7.3: a hung api (SIGSTOP) is marked unhealthy and restarted by deploy/autoheal.sh, and
+      # the restart keeps the data.
+      - run: bash scripts/check_autoheal.sh http://localhost:8080
       - run: uv run python scripts/container_smoke.py verify http://localhost:8080 state.json
       - if: failure()
         run: docker compose logs

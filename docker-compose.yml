@@ -1,5 +1,14 @@
+# Docker's json-file driver keeps logs forever by default (max-size -1), which would slowly fill
+# the VM's 20 GB disk (Q7.1 F4). Rotate them: at most 5 files of 10 MB per container.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   api:
+    logging: *logging
     build:
       context: .
       args:
@@ -23,6 +32,7 @@ services:
 
   # Runs AC-01..AC-09 against any system base URL; stateless (reports kept in memory).
   tester:
+    logging: *logging
     build:
       context: .
       dockerfile: tester/Dockerfile

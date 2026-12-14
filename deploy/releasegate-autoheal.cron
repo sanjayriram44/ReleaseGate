@@ -1,0 +1,5 @@
+# Restart unhealthy containers (deploy/autoheal.sh); installed to /etc/cron.d/releasegate-autoheal
+# by deploy/gcp.sh update and deploy/gcp-startup.sh. Logs only when it restarts something.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/2 * * * * root /bin/bash /opt/releasegate/deploy/autoheal.sh >> /var/log/releasegate-autoheal.log 2>&1

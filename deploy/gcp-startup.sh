@@ -36,3 +36,5 @@ GIT_SHA="$(git rev-parse HEAD)" docker compose up -d --build
 # Nightly backup (deploy/backup.sh).
 test -x /usr/sbin/cron || { apt-get update && apt-get install -y cron; }
 install -m 0644 deploy/releasegate-backup.cron /etc/cron.d/releasegate-backup
+# Restart a container Docker marks unhealthy (deploy/autoheal.sh).
+install -m 0644 deploy/releasegate-autoheal.cron /etc/cron.d/releasegate-autoheal
